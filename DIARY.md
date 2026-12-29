@@ -50,6 +50,28 @@ vanglória. Quem quiser participar ou testar está convidado. 💚
   simulações honestas rotuladas demo. Real de verdade: a rua andável,
   os fluxos completos clicáveis e o código aberto.
 
+## 29/12/2026 — Controle consertado + personagem feminino/masculino 🎮
+
+- Wilson testou no celular, mandou print e pediu: controle que anda
+  certinho (frente = frente, lado = lado, esquerda, direita, para trás
+  até a porta, sem andar torto) e escolha de personagem feminino e
+  masculino. Aprovou mexer, testar e publicar.
+- O que estava torto: o joystick não tinha `touch-action:none` (o
+  celular roubava o gesto e cancelava o toque), apertar e segurar sem
+  mover o dedo não andava, a intensidade não era suave e a virada do
+  personagem era instantânea.
+- Correção: joystick responde já no apertar e segurar, movimento
+  relativo à tela/câmera (WASD/setas iguais), inclinação pequena =
+  devagar, inclinação total = rápido, zona morta contra deriva,
+  parada rápida ao soltar e virada suave pelo caminho mais curto.
+- Personagem: botão 🧍 Character/Personagem no topo, escolha
+  👩 Feminino (vestido coral, cabelo comprido com coque e tiara
+  dourada) ou 👨 Masculino (camisa verde e boné), salva no aparelho
+  (localStorage), PT/EN. Vizinhos da rua também ganharam os dois.
+- Testes: **43/43 passando** (32 anteriores + 11 novos de movimento
+  relativo à câmera, intensidade analógica, segurar/soltar e escolha
+  de personagem salva).
+
 ## Próximos passos (com o ok do Wilson)
 
 - [ ] Ouvir comentários nas vitrines e consertar, igual aos jogos.

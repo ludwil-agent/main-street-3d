@@ -26,8 +26,8 @@ button{font:inherit;cursor:pointer}
 .btn.ghost{background:#fff8ec;color:#1d4d3a;border:1.5px solid #1d4d3a}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:15;padding:8px 14px;font-size:13.5px;font-weight:600;text-align:center;max-width:92vw}
-#joy{position:fixed;left:16px;bottom:64px;width:104px;height:104px;border-radius:50%;z-index:16;background:rgba(255,250,240,.35);border:2px solid rgba(255,255,255,.6);display:none}
-#joyKnob{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;background:rgba(29,77,58,.85);transform:translate(-50%,-50%)}
+#joy{position:fixed;left:16px;bottom:64px;width:104px;height:104px;border-radius:50%;z-index:16;background:rgba(255,250,240,.35);border:2px solid rgba(255,255,255,.6);display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;background:rgba(29,77,58,.85);transform:translate(-50%,-50%);pointer-events:none}
 .panel{position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:88vh;overflow:auto;padding:18px;display:none}
 .panel.open{display:block}
 .panel h2{margin:0 0 4px;font-size:21px;color:#1d4d3a}
@@ -70,6 +70,7 @@ details.shopbox{background:#fff;border:1.5px solid #e5d2b2;border-radius:14px;ma
 details.shopbox summary{font-size:17px;font-weight:800;color:#1d4d3a;cursor:pointer;padding:6px 0}
 :focus-visible{outline:3px solid #e8a33d;outline-offset:2px}
 @media(max-width:640px){#logo small{display:none}.pill{padding:7px 9px;font-size:13px}#joy{display:block}}
+@media(pointer:coarse){#joy{display:block}}
 </style>
 </head>
 <body>
@@ -84,6 +85,7 @@ details.shopbox summary{font-size:17px;font-weight:800;color:#1d4d3a;cursor:poin
   <button class="pill" id="btnMsgs">💬 <span data-i="msgs">Messages</span></button>
   <button class="pill" id="btnOwner">🔑 <span data-i="owner">Owner</span></button>
   <button class="pill" id="btnCourier">🚲 <span data-i="courier">Courier</span></button>
+  <button class="pill" id="btnChar">🧍 <span data-i="character">Character</span></button>
   <button class="pill" id="btnCart">🛒 <span data-i="cart">Cart</span><span class="badge" id="cartBadge" style="display:none">0</span></button>
   <button class="pill" id="btnLang">🇺🇸 EN</button>
 </header>
@@ -110,7 +112,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 
 /* ================= i18n ================= */
 const I={
-en:{list:"List",map:"Map",walk:"Walk",fair:"Fair",msgs:"Messages",owner:"Owner",courier:"Courier",cart:"Cart",
+en:{list:"List",map:"Map",walk:"Walk",fair:"Fair",msgs:"Messages",owner:"Owner",courier:"Courier",cart:"Cart",character:"Character",
+ chooseChar:"Choose your character",chooseCharSub:"Pick who walks the street for you. Saved on this device 💚",
+ female:"👩 Female",male:"👨 Male",charSaved:"Character saved on this device 💚",
  tagline:"Walk your Main Street. Order from your neighbors.",
  hint:"🚶 Walk with WASD / arrows or the joystick · tap a glowing door to come in",
  hintIn:"🛍️ Tap a product or a glowing aisle menu · tap the door to go back out",
@@ -162,7 +166,9 @@ en:{list:"List",map:"Map",walk:"Walk",fair:"Fair",msgs:"Messages",owner:"Owner",
  helloLapsed:"Hi! We miss you on the street 💚 Here's 10% off: STREET10",
  autoReply:"Thanks for writing! We're a demo shop, but a real owner would answer right here 💚",
  autoReply2:"Got it! Anything else from the shelf? 🛍️"},
-pt:{list:"Lista",map:"Mapa",walk:"Andar",fair:"Feira",msgs:"Mensagens",owner:"Dono",courier:"Entregador",cart:"Carrinho",
+pt:{list:"Lista",map:"Mapa",walk:"Andar",fair:"Feira",msgs:"Mensagens",owner:"Dono",courier:"Entregador",cart:"Carrinho",character:"Personagem",
+ chooseChar:"Escolha seu personagem",chooseCharSub:"Escolha quem anda pela rua por você. Fica salvo neste aparelho 💚",
+ female:"👩 Feminino",male:"👨 Masculino",charSaved:"Personagem salvo neste aparelho 💚",
  tagline:"Ande pela sua rua principal. Peça dos seus vizinhos.",
  hint:"🚶 Ande com WASD / setas ou o joystick · toque numa porta brilhante para entrar",
  hintIn:"🛍️ Toque num produto ou no menu brilhante do corredor · toque na porta para sair",
@@ -536,20 +542,49 @@ function refreshShop3D(id){
 SHOPS.forEach(s=>refreshShop3D(s.id));
 
 /* avatar + a few neighbors strolling */
-function person(shirt,pants,skin=0xe8b48c){const g=new THREE.Group();
+function person(shirt,pants,skin=0xe8b48c,style="male"){const g=new THREE.Group();
+ const female=style==="female";
  const legL=box(.24,.85,.28,M.std(pants),-.17,.45,0),legR=box(.24,.85,.28,M.std(pants),.17,.45,0);
- const torso=box(.72,.85,.42,M.std(shirt),0,1.28,0);
+ const torso=box(female?.58:.72,.85,.42,M.std(shirt),0,1.28,0);
  const armL=box(.2,.75,.24,M.std(shirt),-.48,1.28,0),armR=box(.2,.75,.24,M.std(shirt),.48,1.28,0);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),M.std(skin,.7));
  head.position.y=2.05;head.castShadow=true;
- const cap=cyl(.37,.39,.18,M.std(0x1d4d3a),0,2.32,0,16);
  [legL,legR,armL,armR].forEach(l=>{l.geometry.translate(0,-.32,0);l.position.y+=.32;});
- g.add(legL,legR,torso,armL,armR,head,cap);
- g.userData.limbs={legL,legR,armL,armR};return g;}
-const avatar=person(0x1d4d3a,0x33415c);avatar.position.set(0,.22,26);world.add(avatar);
+ g.add(legL,legR,torso,armL,armR,head);
+ if(female){
+  /* dress + long hair + bun: simple, cute, light */
+  const dress=cyl(.30,.60,.95,M.std(shirt),0,1.02,0,18);g.add(dress);
+  const hairM=M.std(0x5a3620,.85);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.37,16,12),hairM);
+  hair.scale.set(1.02,1.22,1.02);hair.position.set(0,2.13,-.07);hair.castShadow=true;g.add(hair);
+  g.add(box(.56,.9,.18,hairM,0,1.62,-.31));
+  const bun=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),hairM);
+  bun.position.set(0,2.48,-.12);g.add(bun);
+  g.add(cyl(.38,.38,.07,M.std(0xe8a33d),0,2.34,0,18)); /* gold headband */
+ }else{
+  const cap=cyl(.37,.39,.18,M.std(0x1d4d3a),0,2.32,0,16);g.add(cap);
+  g.add(box(.5,.07,.34,M.std(0x1d4d3a),0,2.26,.42)); /* cap brim */
+ }
+ g.userData.limbs={legL,legR,armL,armR};g.userData.style=female?"female":"male";return g;}
+let charStyle=store.get("character","male")==="female"?"female":"male";
+function makeAvatar(style){
+ return style==="female"?person(0xe86a92,0x7a4a8a,0xf0c09a,"female")
+                        :person(0x1d4d3a,0x33415c,0xe8b48c,"male");}
+let avatar=makeAvatar(charStyle);avatar.position.set(0,.22,26);world.add(avatar);
+function setCharacter(style){
+ charStyle=style==="female"?"female":"male";
+ store.set("character",charStyle);
+ const pos={x:avatar.position.x,y:avatar.position.y,z:avatar.position.z},rot=avatar.rotation.y;
+ world.remove(avatar);
+ avatar=makeAvatar(charStyle);
+ avatar.position.set(pos.x,pos.y,pos.z);avatar.rotation.y=rot;
+ world.add(avatar);
+ toast(t("charSaved"));
+}
+window.setCharacter=setCharacter;
 const neighbors=[];
-[[0xc0392b,1,-30],[0x3a6ea5,-1,-6],[0xe8a33d,1,18],[0x7a4a8a,-1,40]].forEach(([c,dir,z],i)=>{
- const p=person(c,0x444444);p.position.set(dir>0?6.4:-6.4,.22,z);world.add(p);
+[[0xc0392b,1,-30,"female"],[0x3a6ea5,-1,-6,"male"],[0xe8a33d,1,18,"female"],[0x7a4a8a,-1,40,"male"]].forEach(([c,dir,z,st],i)=>{
+ const p=person(c,0x444444,0xe8b48c,st);p.position.set(dir>0?6.4:-6.4,.22,z);world.add(p);
  neighbors.push({g:p,dir,speed:.9+i*.15,phase:i*2});});
 
 /* ================= interior (aisles + glowing menus) ================= */
@@ -633,8 +668,32 @@ function exitShop(){
 /* ================= movement & camera ================= */
 let yaw=0,pitch=.32,floatMode=false;
 const keys={};let joyVec={x:0,y:0};
-addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;
+ if(e.key.startsWith("Arrow"))e.preventDefault();});
 addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);joyVec={x:0,y:0};});
+/* Screen-relative input: up = away from camera (forward on screen),
+   down = toward camera, left/right = screen left/right. */
+function inputVector(){
+ let mx=0,mz=0;
+ if(keys.w||keys.arrowup)mz-=1; if(keys.s||keys.arrowdown)mz+=1;
+ if(keys.a||keys.arrowleft)mx-=1; if(keys.d||keys.arrowright)mx+=1;
+ mx+=joyVec.x;mz+=joyVec.y;
+ return {x:mx,z:mz};
+}
+const JOY_DEAD=.12, WALK_SPEED=7;
+/* Pure movement math (unit-tested): analog intensity — a small tilt
+   walks slowly, full tilt walks at WALK_SPEED; deadzone stops drift. */
+function moveDelta(mx,mz,yawAngle,dt){
+ const mag=Math.hypot(mx,mz);
+ if(mag<=JOY_DEAD||dt<=0)return {dx:0,dz:0,speed:0};
+ const clamped=Math.min(1,mag);
+ const intensity=Math.pow((clamped-JOY_DEAD)/(1-JOY_DEAD),1.35);
+ const speed=WALK_SPEED*intensity;
+ const ux=mx/mag,uz=mz/mag; /* direction only; intensity sets speed */
+ const sin=Math.sin(yawAngle),cos=Math.cos(yawAngle);
+ return {dx:(cos*ux+sin*uz)*speed*dt,dz:(-sin*ux+cos*uz)*speed*dt,speed};
+}
 let drag=null;
 canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:0};});
 canvas.addEventListener("pointermove",e=>{if(!drag)return;
@@ -643,14 +702,21 @@ canvas.addEventListener("pointermove",e=>{if(!drag)return;
 canvas.addEventListener("pointerup",e=>{const wasDrag=drag&&drag.moved>8;drag=null;
  if(!wasDrag)pick(e.clientX,e.clientY);});
 const joy=$("joy"),knob=$("joyKnob");let joyId=null;
-joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);});
-joy.addEventListener("pointermove",e=>{if(e.pointerId!==joyId)return;
+function joySet(e){
  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- let dx=(e.clientX-cx)/42,dy=(e.clientY-cy)/42;
+ let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
  const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
- joyVec={x:dx,y:dy};knob.style.transform=`translate(calc(-50% + ${dx*30}px),calc(-50% + ${dy*30}px))`;});
-const joyEnd=()=>{joyId=null;joyVec={x:0,y:0};knob.style.transform="translate(-50%,-50%)";};
+ joyVec={x:dx,y:dy};
+ knob.style.transform=`translate(calc(-50% + ${dx*30}px),calc(-50% + ${dy*30}px))`;
+}
+/* Press-and-hold must walk immediately, even without moving the finger. */
+joy.addEventListener("pointerdown",e=>{e.preventDefault();joyId=e.pointerId;
+ try{joy.setPointerCapture(joyId);}catch(err){} joySet(e);});
+joy.addEventListener("pointermove",e=>{if(e.pointerId!==joyId)return;e.preventDefault();joySet(e);});
+const joyEnd=e=>{if(e&&joyId!==null&&e.pointerId!==joyId)return;
+ joyId=null;joyVec={x:0,y:0};knob.style.transform="translate(-50%,-50%)";};
 joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+joy.addEventListener("contextmenu",e=>e.preventDefault());
 
 const ray=new THREE.Raycaster();
 function pick(px,py){
@@ -663,28 +729,30 @@ function pick(px,py){
  else if(u.act==="product")openProduct(u.data);
  else if(u.act==="aisle")openAisle(u.data.shop,u.data.aisle);
 }
-let walkPhase=0;
+let walkPhase=0;const vel={x:0,z:0};
 function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min(.05,(now-(animate._l||now))/1000);animate._l=now;const tt=now/1000;
- /* movement */
- let mx=0,mz=0;
- if(keys.w||keys.arrowup)mz-=1; if(keys.s||keys.arrowdown)mz+=1;
- if(keys.a||keys.arrowleft)mx-=1; if(keys.d||keys.arrowright)mx+=1;
- mx+=joyVec.x;mz+=joyVec.y;
- const mag=Math.hypot(mx,mz);
- if(mag>.1&&!floatMode){
-  const sp=7*dt/Math.max(1,mag);
-  const sin=Math.sin(yaw),cos=Math.cos(yaw);
-  const dx=(cos*mx+sin*mz)*sp,dz=(-sin*mx+cos*mz)*sp;
-  avatar.position.x+=dx;avatar.position.z+=dz;
-  avatar.rotation.y=Math.atan2(dx,dz);
-  walkPhase+=dt*9;
-  const L=avatar.userData.limbs,sw=Math.sin(walkPhase)*.55;
+ /* movement: screen-relative, analog, smooth start/stop and turning */
+ const inp=floatMode?{x:0,z:0}:inputVector();
+ const mv=moveDelta(inp.x,inp.z,yaw,1); /* desired velocity (per second) */
+ const ease=1-Math.exp(-dt*(mv.speed>0?10:14)); /* quick stop on release */
+ vel.x+=(mv.dx-vel.x)*ease;vel.z+=(mv.dz-vel.z)*ease;
+ const speedNow=Math.hypot(vel.x,vel.z);
+ if(speedNow<.02&&mv.speed===0){vel.x=0;vel.z=0;}
+ if(speedNow>.02){
+  avatar.position.x+=vel.x*dt;avatar.position.z+=vel.z*dt;
+  const target=Math.atan2(vel.x,vel.z);
+  let diff=target-avatar.rotation.y;
+  diff=Math.atan2(Math.sin(diff),Math.cos(diff)); /* shortest way round */
+  avatar.rotation.y+=diff*Math.min(1,dt*10);
+  walkPhase+=dt*(4+speedNow*1.1);
+  const L=avatar.userData.limbs,sw=Math.sin(walkPhase)*.55*Math.min(1,speedNow/3);
   L.legL.rotation.x=sw;L.legR.rotation.x=-sw;L.armL.rotation.x=-sw*.8;L.armR.rotation.x=sw*.8;
-  avatar.position.y=.22+Math.abs(Math.sin(walkPhase))*.05;
+  avatar.position.y=.22+Math.abs(Math.sin(walkPhase))*.05*Math.min(1,speedNow/3);
  }else{const L=avatar.userData.limbs;
-  L.legL.rotation.x*=.85;L.legR.rotation.x*=.85;L.armL.rotation.x*=.85;L.armR.rotation.x*=.85;}
+  L.legL.rotation.x*=.85;L.legR.rotation.x*=.85;L.armL.rotation.x*=.85;L.armR.rotation.x*=.85;
+  avatar.position.y=.22;}
  if(insideShop){avatar.position.x=Math.max(289,Math.min(311,avatar.position.x));
   avatar.position.z=Math.max(-9,Math.min(9.6,avatar.position.z));}
  else{avatar.position.x=Math.max(-9.6,Math.min(9.6,avatar.position.x));
@@ -731,6 +799,14 @@ function itemRow(it,showShop){
   <div class="pr">${money(priceOf(it))}</div></div>
   <button class="addbtn" onclick="addToCart('${it.id}')">${t("add")}</button></div>`;}
 window.addToCart=addToCart;
+function openCharacter(){
+ openPanel(`<h2>🧍 ${t("chooseChar")}</h2><p class="sub">${t("chooseCharSub")}</p>
+ <div class="row">
+  <button class="btn ${charStyle==="female"?"":"ghost"}" onclick="setCharacter('female');openCharacter()">${t("female")}</button>
+  <button class="btn ${charStyle==="male"?"":"ghost"}" onclick="setCharacter('male');openCharacter()">${t("male")}</button>
+ </div>`);
+}
+window.openCharacter=openCharacter;
 
 function openShopPanel(id){
  const s=shopById(id),o=ownerState[id],fol=following.includes(id);
@@ -1200,6 +1276,7 @@ function applyLang(){
 }
 $("btnLang").onclick=()=>{lang=lang==="en"?"pt":"en";localStorage.setItem("ms3d-lang",lang);applyLang();};
 $("btnCart").onclick=openCart;
+$("btnChar").onclick=openCharacter;
 $("btnOwner").onclick=openOwnerLogin;
 $("btnMsgs").onclick=openMessages;
 $("btnCourier").onclick=openCourier;
@@ -1286,6 +1363,30 @@ if(new URLSearchParams(location.search).has("test")){
   lang="pt";applyLang();
   ok("PT/EN switch translates UI",$("tagline").textContent.includes("vizinhos"));
   lang="en";applyLang();
+  /* movement: screen-relative directions (yaw 0 = camera behind, looking -z) */
+  const fwd=moveDelta(0,-1,0,1),back=moveDelta(0,1,0,1),
+        left=moveDelta(-1,0,0,1),right=moveDelta(1,0,0,1);
+  ok("joystick up walks forward on screen",fwd.dz<0&&Math.abs(fwd.dx)<1e-9);
+  ok("joystick down walks back toward camera",back.dz>0&&Math.abs(back.dx)<1e-9);
+  ok("joystick left/right walk screen left/right",left.dx<0&&right.dx>0&&
+   Math.abs(left.dz)<1e-9&&Math.abs(right.dz)<1e-9);
+  const fwdRot=moveDelta(0,-1,Math.PI/2,1),rightRot=moveDelta(1,0,Math.PI/2,1);
+  ok("forward follows camera after rotating view",fwdRot.dx<0&&Math.abs(fwdRot.dz)<1e-9);
+  ok("right follows camera after rotating view",rightRot.dz<0&&Math.abs(rightRot.dx)<1e-9);
+  const smallTilt=moveDelta(0,-.3,0,1),fullTilt=moveDelta(0,-1,0,1);
+  ok("small tilt walks slowly, full tilt fast",
+   smallTilt.speed>0&&smallTilt.speed<fullTilt.speed*.5);
+  ok("deadzone: tiny tilt does not drift",moveDelta(0,-.05,0,1).speed===0);
+  joyVec={x:0,y:-1};
+  ok("press-and-hold joystick keeps walking input",inputVector().z===-1);
+  joyVec={x:0,y:0};
+  ok("releasing joystick stops input",inputVector().x===0&&inputVector().z===0);
+  setCharacter("female");
+  ok("female character chosen and saved",
+   charStyle==="female"&&avatar.userData.style==="female"&&store.get("character","")==="female");
+  setCharacter("male");
+  ok("male character chosen and saved",
+   charStyle==="male"&&avatar.userData.style==="male"&&store.get("character","")==="male");
   exitShop();
   ok("exit shop returns to street",insideShop===null);
   fairGroup.visible=true;
