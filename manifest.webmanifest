@@ -1,0 +1,4 @@
+{"name":"Main Street 3D","short_name":"Main St 3D","start_url":".","display":"standalone",
+ "background_color":"#f7e8d0","theme_color":"#1d4d3a",
+ "description":"Walk your Main Street. Order from your neighbors.",
+ "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}

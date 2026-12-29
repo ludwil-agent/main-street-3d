@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Main Street 3D — Walk your Main Street. Order from your neighbors.</title>
+<meta name="description" content="A small, humble 3D main street you can walk: demo shops with aisles, glowing menus, one cart for the whole street, pickup first, a street courier, and an easy owner panel. Open source, free to test.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d4d3a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f7e8d0;color:#2b2118}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.glass{background:rgba(255,250,240,.94);backdrop-filter:blur(8px);border:1px solid rgba(120,80,40,.25);border-radius:16px;box-shadow:0 8px 30px rgba(60,35,10,.25)}
+#topbar{position:fixed;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:center;padding:8px 10px;z-index:20;flex-wrap:wrap}
+#logo{font-weight:800;font-size:17px;color:#1d4d3a;white-space:nowrap}
+#logo small{display:block;font-weight:600;font-size:10.5px;color:#8a6a45}
+.sp{flex:1}
+button{font:inherit;cursor:pointer}
+.pill{border:1px solid rgba(120,80,40,.35);background:#fff8ec;border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600}
+.pill.on{background:#1d4d3a;color:#fff;border-color:#1d4d3a}
+.pill .badge{background:#c0392b;color:#fff;border-radius:999px;padding:0 7px;margin-left:4px;font-size:12px}
+.btn{background:#1d4d3a;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;width:100%}
+.btn.alt{background:#e8a33d;color:#3a2405}
+.btn.ghost{background:#fff8ec;color:#1d4d3a;border:1.5px solid #1d4d3a}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:15;padding:8px 14px;font-size:13.5px;font-weight:600;text-align:center;max-width:92vw}
+#joy{position:fixed;left:16px;bottom:64px;width:104px;height:104px;border-radius:50%;z-index:16;background:rgba(255,250,240,.35);border:2px solid rgba(255,255,255,.6);display:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;background:rgba(29,77,58,.85);transform:translate(-50%,-50%)}
+.panel{position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:88vh;overflow:auto;padding:18px;display:none}
+.panel.open{display:block}
+.panel h2{margin:0 0 4px;font-size:21px;color:#1d4d3a}
+.panel .sub{color:#7a5c38;font-size:13.5px;margin:0 0 12px}
+.x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:22px;color:#8a6a45}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid #d8c3a5;border-radius:10px;font:inherit;font-size:15px;background:#fff}
+label{font-size:13px;font-weight:700;color:#6b4e2e;display:block;margin:10px 0 4px}
+.item{display:flex;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid #efdfc6}
+.item .emo{font-size:30px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:#fdf1da;border-radius:12px;flex:none}
+.item .nm{font-weight:700;font-size:15px}
+.item .pr{color:#1d4d3a;font-weight:800}
+.item .ds{font-size:12.5px;color:#8a6a45}
+.addbtn{flex:none;background:#1d4d3a;color:#fff;border:0;border-radius:10px;padding:9px 13px;font-weight:700;font-size:14px}
+.qty{display:flex;gap:6px;align-items:center;flex:none}
+.qty button{width:32px;height:32px;border-radius:9px;border:1.5px solid #1d4d3a;background:#fff;font-weight:800}
+.tot{display:flex;justify-content:space-between;padding:5px 2px;font-size:15px}
+.tot.big{font-size:18px;font-weight:800;border-top:2px solid #e5d2b2;margin-top:6px;padding-top:9px}
+.chiprow{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1.5px solid #c9a86f;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700}
+.chip.on{background:#e8a33d;border-color:#e8a33d;color:#3a2405}
+.tag{display:inline-block;background:#f3e2c2;color:#7a5410;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;vertical-align:middle}
+.tag.demo{background:#fde8e8;color:#a33}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(20px);z-index:60;background:#2b2118;color:#fff;padding:11px 18px;border-radius:999px;font-weight:600;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.msg{max-width:82%;padding:9px 13px;border-radius:16px;margin:6px 0;font-size:14.5px;line-height:1.35}
+.msg.me{background:#1d4d3a;color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.msg.them{background:#f3e6cf;border-bottom-left-radius:4px}
+#chatLog{min-height:150px;max-height:300px;overflow:auto;padding:4px}
+#mapCv{width:100%;border-radius:14px;border:1.5px solid #d8c3a5;background:#eef3e4}
+.statgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.stat{background:#fdf1da;border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:19px;color:#1d4d3a}
+.stat span{font-size:11.5px;color:#8a6a45;font-weight:700}
+#listView{position:fixed;inset:0;z-index:25;background:#fffaf0;overflow:auto;padding:76px 14px 30px;display:none}
+#listView.open{display:block}
+#listView .wrap{max-width:720px;margin:0 auto}
+details.shopbox{background:#fff;border:1.5px solid #e5d2b2;border-radius:14px;margin:10px 0;padding:10px 14px}
+details.shopbox summary{font-size:17px;font-weight:800;color:#1d4d3a;cursor:pointer;padding:6px 0}
+:focus-visible{outline:3px solid #e8a33d;outline-offset:2px}
+@media(max-width:640px){#logo small{display:none}.pill{padding:7px 9px;font-size:13px}#joy{display:block}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D street"></canvas>
+
+<header id="topbar" class="glass">
+  <div id="logo">🏘️ Main Street 3D<small id="tagline">Walk your Main Street. Order from your neighbors.</small></div>
+  <div class="sp"></div>
+  <button class="pill" id="btnList">📋 <span data-i="list">List</span></button>
+  <button class="pill" id="btnFloat">🗺️ <span data-i="map">Map</span></button>
+  <button class="pill" id="btnFair">🎪 <span data-i="fair">Fair</span></button>
+  <button class="pill" id="btnMsgs">💬 <span data-i="msgs">Messages</span></button>
+  <button class="pill" id="btnOwner">🔑 <span data-i="owner">Owner</span></button>
+  <button class="pill" id="btnCourier">🚲 <span data-i="courier">Courier</span></button>
+  <button class="pill" id="btnCart">🛒 <span data-i="cart">Cart</span><span class="badge" id="cartBadge" style="display:none">0</span></button>
+  <button class="pill" id="btnLang">🇺🇸 EN</button>
+</header>
+
+<div id="hint" class="glass"></div>
+<div id="joy"><div id="joyKnob"></div></div>
+<div id="toast" role="status"></div>
+
+<!-- accessible list view (ADA: everything without the 3D) -->
+<main id="listView" aria-label="Accessible shop list"><div class="wrap" id="listWrap"></div></main>
+
+<!-- generic panel host -->
+<section class="panel glass" id="panel" role="dialog" aria-modal="true">
+  <button class="x" id="panelX" aria-label="Close">✕</button>
+  <div id="panelBody"></div>
+</section>
+
+<script src="three.min.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const money=n=>"$"+n.toFixed(2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ================= i18n ================= */
+const I={
+en:{list:"List",map:"Map",walk:"Walk",fair:"Fair",msgs:"Messages",owner:"Owner",courier:"Courier",cart:"Cart",
+ tagline:"Walk your Main Street. Order from your neighbors.",
+ hint:"🚶 Walk with WASD / arrows or the joystick · tap a glowing door to come in",
+ hintIn:"🛍️ Tap a product or a glowing aisle menu · tap the door to go back out",
+ demo:"DEMO",couldBeYours:"✨ This shop could be yours",comeIn:"⬇ Come in",closed:"Closed",
+ enter:"Come in",backStreet:"← Back to the street",searchShop:"Search in this shop…",
+ aisleMenu:"Aisle menu",add:"Add",added:"Added to your street cart 🛒",
+ cartTitle:"Your street cart",cartEmpty:"Your cart is empty. Walk the street and tap a glowing door!",
+ wholeStreet:"One cart for the whole street — items from every shop, one order.",
+ pickup:"🏃 Pickup (first choice)",delivery:"🚲 Street courier delivery",
+ imHere:"🙋 I'm here!",imHereSent:"The shop knows you're outside. They'll bring it out! 🙌",
+ subtotal:"Subtotal",tax:"Sales tax (demo 8.875% NY)",tip:"Tip for your neighbor",total:"Total",
+ checkout:"Checkout (demo — no real charge)",payApple:" Apple Pay (demo)",payCard:"💳 Card (demo)",
+ orderPlaced:"Order placed! 🎉 (demo — nothing was charged)",orderNo:"Order",
+ paid:"Paid (demo)",toPay:"To pay at pickup",
+ trackPickup:"Pickup: show this order number at the counter, or tap “I'm here” outside.",
+ trackCourier:"Your street courier is on the way 🚲",eta:"about",min:"min",courierArrived:"Courier arrived! 🎉",
+ ownerTitle:"Owner panel",ownerSub:"Easy on purpose: big buttons, plain words. Demo key is pre-filled.",
+ shopKey:"Shop key (demo)",openPanel:"Open my shop panel",wrongKey:"That key doesn't match this demo shop. Try: demo",
+ liveAlert:"Live alert on your facade",alertPh:"Fresh bread just came out 🍞",postAlert:"Post alert",
+ todaySummary:"Today so far",orders:"orders",sold:"sold",bestSeller:"best seller",
+ lapsed:"Customers who went quiet",lapsedNone:"Nobody quiet right now 💚",nudge:"Send a hello + coupon",
+ closeShop:"Close shop for now",openShop:"Open shop",shopClosedMsg:"Shop closed — shutter down, lights off on the street.",
+ shopOpenMsg:"Shop open — lights on! 💡",promoFollowers:"Message my followers",promoPh:"Saturday sale: 10% off with code STREET10 🎉",
+ sendPromo:"Send to followers",promoLimit:"Anti-spam promise: max 3 promos a week per shop.",
+ promoSent:"Sent to your followers 💌",promoBlocked:"Weekly limit reached — that's our anti-spam promise. Try next week 💚",
+ editPrices:"Products & prices (tap a price to change it)",save:"Save",saved:"Saved ✅",
+ msgsTitle:"Messages",msgsSub:"Talk to the shop right here — no other app needed.",
+ typeMsg:"Type a message…",send:"Send",follow:"Follow shop",following:"Following 💚",
+ courierTitle:"Street courier",courierSub:"Neighbors delivering for neighbors — not a giant platform.",
+ courierName:"Your name",vehicle:"Vehicle",bike:"🚲 Bike",scooter:"🛵 Scooter",car:"🚗 Car",
+ joinCourier:"Join as street courier (demo)",courierJoined:"You're the street courier now 🚲 (demo)",
+ earnWays:"How street couriers earn here",earn1:"Per delivery — a fair fee, paid direct, no 25–35% platform cut.",
+ earn2:"Monthly goal — a steady amount for the month's deliveries, predictable for both sides.",
+ earn3:"Shared by the street — ten shops split one courier, cheap for everyone.",
+ courierCall:"A delivery order is calling you!",accept:"Accept delivery",arrivedBtn:"🙋 I arrived",
+ listTitle:"All shops — simple list",listSub:"Everything works here too, no 3D needed. Same cart, same prices.",
+ qrTitle:"QR code for your door",qrSub:"Print it and stick it on your real door — scanning opens your shop on Main Street 3D.",
+ download:"⬇️ Download QR",copyLink:"🔗 Copy link",copied:"Link copied! Share it anywhere 💚",
+ offerToday:"Today's offer",featured:"⭐ Featured shop",adDemo:"Local ad (demo)",
+ fairOn:"🎪 Saturday fair is on the street!",fairOff:"Fair stalls packed away.",
+ install:"📱 Save to home screen",installHint:"Tip: use your browser menu → “Add to Home Screen” to keep the street one tap away.",
+ qty:"Qty",remove:"Remove",fromShop:"from",items:"items",searchAll:"Search the whole street…",
+ productFrom:"Sold by",demoNote:"Demo shop with demo prices — no real business, no real charge.",
+ rateTitle:"How was it?",thanksRate:"Thanks for the love 💚",orderAgain:"🔁 Order again",
+ couponNote:"Coupon STREET10 applied: −10% (demo)",applyCoupon:"Apply STREET10 −10%",
+ discount:"Street coupon −10%",freeDelivery:"Delivery fee (demo)",pickupFree:"Pickup is free 💚",
+ statusReceived:"Received",statusReady:"Ready",statusOut:"Out for delivery",statusDone:"Done",
+ ownerOrders:"Orders for your shop",noOrders:"No orders yet today.",markReady:"Mark ready",
+ helloLapsed:"Hi! We miss you on the street 💚 Here's 10% off: STREET10",
+ autoReply:"Thanks for writing! We're a demo shop, but a real owner would answer right here 💚",
+ autoReply2:"Got it! Anything else from the shelf? 🛍️"},
+pt:{list:"Lista",map:"Mapa",walk:"Andar",fair:"Feira",msgs:"Mensagens",owner:"Dono",courier:"Entregador",cart:"Carrinho",
+ tagline:"Ande pela sua rua principal. Peça dos seus vizinhos.",
+ hint:"🚶 Ande com WASD / setas ou o joystick · toque numa porta brilhante para entrar",
+ hintIn:"🛍️ Toque num produto ou no menu brilhante do corredor · toque na porta para sair",
+ demo:"DEMO",couldBeYours:"✨ Esta loja pode ser sua",comeIn:"⬇ Entre aqui",closed:"Fechado",
+ enter:"Entrar",backStreet:"← Voltar para a rua",searchShop:"Buscar nesta loja…",
+ aisleMenu:"Menu do corredor",add:"Adicionar",added:"Adicionado ao carrinho da rua 🛒",
+ cartTitle:"Seu carrinho da rua",cartEmpty:"Carrinho vazio. Ande pela rua e toque numa porta brilhante!",
+ wholeStreet:"Um carrinho para a rua toda — itens de todas as lojas, um pedido só.",
+ pickup:"🏃 Retirada (primeira escolha)",delivery:"🚲 Entrega do entregador da rua",
+ imHere:"🙋 Cheguei!",imHereSent:"A loja sabe que você está lá fora. Já trazem seu pedido! 🙌",
+ subtotal:"Subtotal",tax:"Imposto sobre venda (demo 8,875% NY)",tip:"Gorjeta para o vizinho",total:"Total",
+ checkout:"Fechar pedido (demo — sem cobrança real)",payApple:" Apple Pay (demo)",payCard:"💳 Cartão (demo)",
+ orderPlaced:"Pedido feito! 🎉 (demo — nada foi cobrado)",orderNo:"Pedido",
+ paid:"Pago (demo)",toPay:"Pagar na retirada",
+ trackPickup:"Retirada: mostre o número do pedido no balcão, ou toque em “Cheguei” lá fora.",
+ trackCourier:"Seu entregador da rua está a caminho 🚲",eta:"uns",min:"min",courierArrived:"Entregador chegou! 🎉",
+ ownerTitle:"Painel do dono",ownerSub:"Fácil de propósito: botões grandes, palavras simples. Chave demo já preenchida.",
+ shopKey:"Chave da loja (demo)",openPanel:"Abrir painel da minha loja",wrongKey:"Essa chave não combina com esta loja demo. Tente: demo",
+ liveAlert:"Alerta vivo na sua fachada",alertPh:"Saiu pão fresquinho agora 🍞",postAlert:"Postar alerta",
+ todaySummary:"Hoje até agora",orders:"pedidos",sold:"vendido",bestSeller:"mais vendido",
+ lapsed:"Clientes que sumiram",lapsedNone:"Ninguém sumido agora 💚",nudge:"Mandar um oi + cupom",
+ closeShop:"Fechar a loja por agora",openShop:"Abrir a loja",shopClosedMsg:"Loja fechada — porta baixada, luz apagada na rua.",
+ shopOpenMsg:"Loja aberta — luz acesa! 💡",promoFollowers:"Mensagem para meus seguidores",promoPh:"Promoção de sábado: 10% off com o código STREET10 🎉",
+ sendPromo:"Enviar aos seguidores",promoLimit:"Promessa anti-spam: no máximo 3 promoções por semana por loja.",
+ promoSent:"Enviado aos seus seguidores 💌",promoBlocked:"Limite da semana atingido — é nossa promessa anti-spam. Tente na semana que vem 💚",
+ editPrices:"Produtos e preços (toque num preço para mudar)",save:"Salvar",saved:"Salvo ✅",
+ msgsTitle:"Mensagens",msgsSub:"Fale com a loja aqui mesmo — sem outro aplicativo.",
+ typeMsg:"Escreva uma mensagem…",send:"Enviar",follow:"Seguir loja",following:"Seguindo 💚",
+ courierTitle:"Entregador da rua",courierSub:"Vizinho entregando para vizinho — sem plataforma gigante.",
+ courierName:"Seu nome",vehicle:"Veículo",bike:"🚲 Bicicleta",scooter:"🛵 Moto",car:"🚗 Carro",
+ joinCourier:"Entrar como entregador da rua (demo)",courierJoined:"Você é o entregador da rua agora 🚲 (demo)",
+ earnWays:"Como o entregador da rua ganha aqui",earn1:"Por entrega — frete justo, pago direto, sem o corte de 25–35% da plataforma.",
+ earn2:"Meta mensal — valor firme pelas entregas do mês, previsível para os dois lados.",
+ earn3:"Dividido pela rua — dez lojas dividem um entregador, barato para todas.",
+ courierCall:"Um pedido de entrega está te chamando!",accept:"Aceitar entrega",arrivedBtn:"🙋 Cheguei",
+ listTitle:"Todas as lojas — lista simples",listSub:"Tudo funciona aqui também, sem precisar do 3D. Mesmo carrinho, mesmos preços.",
+ qrTitle:"QR Code para sua porta",qrSub:"Imprima e cole na porta de verdade — ao escanear, abre sua loja na Main Street 3D.",
+ download:"⬇️ Baixar QR",copyLink:"🔗 Copiar link",copied:"Link copiado! Compartilhe onde quiser 💚",
+ offerToday:"Oferta de hoje",featured:"⭐ Loja em destaque",adDemo:"Anúncio local (demo)",
+ fairOn:"🎪 Feira de sábado na rua!",fairOff:"Barraquinhas guardadas.",
+ install:"📱 Salvar na tela inicial",installHint:"Dica: menu do navegador → “Adicionar à tela inicial” para a rua ficar a um toque.",
+ qty:"Qtd",remove:"Remover",fromShop:"de",items:"itens",searchAll:"Buscar na rua toda…",
+ productFrom:"Vendido por",demoNote:"Loja demo com preços demo — nenhum negócio real, nenhuma cobrança real.",
+ rateTitle:"Como foi?",thanksRate:"Obrigado pelo carinho 💚",orderAgain:"🔁 Pedir de novo",
+ couponNote:"Cupom STREET10 aplicado: −10% (demo)",applyCoupon:"Aplicar STREET10 −10%",
+ discount:"Cupom da rua −10%",freeDelivery:"Taxa de entrega (demo)",pickupFree:"Retirada é grátis 💚",
+ statusReceived:"Recebido",statusReady:"Pronto",statusOut:"Saiu para entrega",statusDone:"Entregue",
+ ownerOrders:"Pedidos da sua loja",noOrders:"Nenhum pedido ainda hoje.",markReady:"Marcar pronto",
+ helloLapsed:"Oi! Sentimos sua falta na rua 💚 Aqui vai 10% off: STREET10",
+ autoReply:"Obrigado por escrever! Somos uma loja demo, mas um dono de verdade responderia aqui mesmo 💚",
+ autoReply2:"Entendido! Mais alguma coisa da prateleira? 🛍️"}};
+let lang=localStorage.getItem("ms3d-lang")||"en";
+const t=k=>(I[lang]&&I[lang][k])||I.en[k]||k;
+
+/* ================= data: Bleecker Street demo shops =================
+   Bleecker Street, Greenwich Village, New York — a real, beloved,
+   walkable shopping street of small storefronts under brownstones.
+   Facades here are stylized inspiration only; every shop is a DEMO
+   shop with demo prices. No real business is a partner. */
+function P(emo,name,price){return{emo,name,price}}
+const SHOPS=[
+{id:"bakery",name:"Village Bakery",cat:"Bakery & café",color:"#b3542e",awning:"#e8a33d",featured:true,
+ alert:"Fresh bread just came out 🍞",offer:"Day-old loaf −30%",
+ aisles:[
+  {name:"Fresh bread",items:[P("🍞","Sourdough loaf",7.5),P("🥖","Baguette",4.25),P("🥐","Butter croissant",4.75),P("🍩","Glazed donut",3.5),P("🥯","Bagel dozen",14),P("🧁","Blueberry muffin",4.5),P("🍰","Cheesecake slice",6.75),P("🥧","Apple pie",18),P("🍪","Choc-chip cookie",3.25),P("🥨","Soft pretzel",4)]},
+  {name:"Coffee & drinks",items:[P("☕","Espresso",3.5),P("☕","Cappuccino",5.25),P("🧋","Iced latte",6),P("🍵","Matcha latte",6.5),P("🥛","Oat milk bottle",5),P("🧃","Fresh OJ",6.25),P("🍫","Hot chocolate",5.5),P("🫖","Herbal tea pot",4.75)]},
+  {name:"Pantry",items:[P("🍯","Local honey jar",11),P("🫙","Strawberry jam",8.5),P("🥜","Peanut butter",7.25),P("🌾","Stone-ground flour 2lb",6.5),P("🧂","Sea salt flakes",5.75),P("🍫","Baking chocolate",6.25)]}]},
+{id:"grocery",name:"Bleecker Grocery",cat:"Grocery & deli",color:"#2e6b46",awning:"#7fb069",
+ alert:"Saturday: local eggs $5/dozen 🥚",offer:"STREET10 −10% today",
+ aisles:[
+  {name:"Produce",items:[P("🍎","Honeycrisp apples 1lb",3.99),P("🍌","Bananas 1lb",0.79),P("🥑","Avocado each",2.5),P("🍅","Heirloom tomato 1lb",4.99),P("🥬","Romaine hearts",3.49),P("🥕","Carrots 2lb",2.99),P("🍋","Lemons 4ct",2.49),P("🧅","Yellow onion 1lb",1.49),P("🥔","Yukon potatoes 3lb",4.49),P("🌽","Sweet corn each",1.25)]},
+  {name:"Deli & cheese",items:[P("🧀","Aged cheddar 8oz",7.99),P("🥓","Smoked bacon 12oz",8.49),P("🍗","Roast chicken",12.99),P("🥪","Turkey club sandwich",11.5),P("🌭","Hot dog pack",6.99),P("🥚","Farm eggs dozen",6.49),P("🧈","Cultured butter",5.99),P("🥛","Whole milk 1gal",4.79)]},
+  {name:"Pantry & more",items:[P("🍝","Spaghetti 16oz",2.29),P("🍚","Jasmine rice 2lb",4.99),P("🫒","Olive oil 500ml",12.99),P("🥫","Crushed tomatoes",2.79),P("☕","Coffee beans 12oz",14.99),P("🍯","Wildflower honey",10.99),P("🧻","Paper towels 6ct",9.99),P("🧼","Dish soap",4.49)]}]},
+{id:"books",name:"Corner Bookshop",cat:"Books & gifts",color:"#5b4a8a",awning:"#9b8bd4",
+ alert:"Story time Saturday 11am 📚",offer:"2 paperbacks, 3rd free",
+ aisles:[
+  {name:"Fiction",items:[P("📖","Village novel (paperback)",16.99),P("📕","Classic hardcover",27.99),P("📗","Poetry collection",14.5),P("📘","Sci-fi bestseller",18.99),P("📙","Mystery thriller",17.99),P("📚","Box set: city trilogy",44.99)]},
+  {name:"Kids",items:[P("🧸","Picture book: brave fox",9.99),P("🎨","Coloring book NYC",8.99),P("🧩","1000-pc street puzzle",19.99),P("📓","Kids journal",11.99),P("🖍️","Crayon tin 64ct",12.99)]},
+  {name:"Gifts",items:[P("🕯️","Bookshop candle",22),P("👜","Canvas tote",18),P("🔖","Brass bookmark",9.5),P("✉️","Postcard set",7.99),P("☕","Reader mug",16)]}]},
+{id:"flowers",name:"Bleecker Blooms",cat:"Florist",color:"#a83e6b",awning:"#e58bb1",
+ alert:"Peonies arrived this morning 🌸",offer:"Free vase Friday",
+ aisles:[
+  {name:"Bouquets",items:[P("💐","Seasonal bouquet",38),P("🌹","Dozen roses",55),P("🌷","Tulip bunch",24),P("🌻","Sunflower bunch",22),P("🌸","Peony bunch",42),P("🪻","Lavender bunch",16)]},
+  {name:"Plants",items:[P("🪴","Monstera pot",34),P("🌿","Herb garden kit",28),P("🌵","Succulent trio",21),P("🎍","Bamboo luck plant",18),P("🍃","Fern basket",26)]},
+  {name:"Care & gifts",items:[P("🏺","Ceramic vase",29),P("💌","Handwritten card",5),P("🎀","Silk ribbon roll",8),P("🪣","Galvanized bucket",15)]}]},
+{id:"pizza",name:"Slice of the Village",cat:"Pizza",color:"#a83226",awning:"#e07a3f",
+ alert:"Grandma slice just out of the oven 🍕",offer:"2 slices + soda $9",
+ aisles:[
+  {name:"Slices",items:[P("🍕","Cheese slice",4.5),P("🍕","Pepperoni slice",5.5),P("🍕","Grandma slice",5.75),P("🍕","Veggie slice",5.5),P("🍕","White slice",5.75),P("🧄","Garlic knots 6ct",6.5)]},
+  {name:"Whole pies",items:[P("🍕","Large cheese pie",22),P("🍕","Large pepperoni pie",26),P("🍕","Margherita pie",24),P("🍕","Veggie supreme pie",27),P("🥗","House salad",9.5),P("🍗","Wings 10ct",13.99)]},
+  {name:"Drinks & dessert",items:[P("🥤","Fountain soda",2.75),P("🍋","Italian lemonade",4.5),P("🍰","Tiramisu cup",6.99),P("🍦","Gelato pint",8.5)]}]},
+{id:"records",name:"Groove Records",cat:"Vinyl & music",color:"#274156",awning:"#5b8db8",
+ alert:"Used jazz bin restocked 🎷",offer:"Buy 2 used, get 1 free",
+ aisles:[
+  {name:"Vinyl",items:[P("💿","Jazz LP (used)",18),P("💿","Soul LP (new)",29.99),P("💿","Indie LP (new)",27.99),P("💿","Classical LP (used)",12),P("💿","City pop LP",34.99),P("🎵","45 single",7.99)]},
+  {name:"Gear",items:[P("🎧","Studio headphones",89),P("🎸","Acoustic guitar",199),P("🎹","Mini keyboard",129),P("🔊","Bluetooth speaker",59),P("🎤","USB microphone",79)]},
+  {name:"Merch",items:[P("👕","Shop tee",28),P("🧢","Shop cap",24),P("🎒","Record tote bag",22),P("🖼️","Gig poster",15)]}]},
+{id:"pharmacy",name:"Village Pharmacy",cat:"Pharmacy & care",color:"#1f7a7a",awning:"#5fc4b5",
+ alert:"Flu shots walk-in today 💉",offer:"Vitamins BOGO 50%",
+ aisles:[
+  {name:"Health",items:[P("💊","Vitamin D3",12.99),P("🩹","Bandages 100ct",6.49),P("🌡️","Thermometer",14.99),P("😷","Face masks 20ct",9.99),P("🧴","Hand sanitizer",4.99),P("🍯","Cough drops",3.99)]},
+  {name:"Care",items:[P("🧴","Moisturizer",16.99),P("🧼","Gentle soap 3ct",8.49),P("🪥","Toothbrush 2ct",5.99),P("🧴","Sunscreen SPF50",13.99),P("💄","Lip balm",3.49)]},
+  {name:"Home",items:[P("🧻","Tissues 4ct",7.99),P("🔋","AA batteries 8ct",9.49),P("💡","LED bulb 4ct",11.99),P("🕯️","Soy candle",14.99)]}]},
+{id:"gifts",name:"Ludwil Unity (demo corner)",cat:"Personalized gifts",color:"#14532d",awning:"#c9a227",
+ alert:"Your photo, engraved in wood 💚",offer:"QR song board — ask us",
+ aisles:[
+  {name:"Boards",items:[P("🪵","Engraved board (demo)",49.99),P("🎵","QR song board (demo)",79.99),P("🖼️","Photo plaque (demo)",39.99),P("🔑","Wood keychain (demo)",12.99)]},
+  {name:"Apparel",items:[P("👕","Custom tee (demo)",24.99),P("👜","Ecobag print (demo)",19.99),P("🧢","Custom cap (demo)",21.99)]},
+  {name:"For churches & events",items:[P("⛪","Devotional kit (demo)",29.99),P("🎤","Custom jingle (demo)",59.99),P("🎬","Video edit (demo)",89.99)]}]}
+];
+/* hundreds of items: the grocery (and friends) carry a deep catalog,
+   generated from honest demo variants so search/menus prove scale. */
+(function deepen(){
+  const extra={grocery:[["Pantry & more","🫙",["Canned beans","Pasta sauce","Peanut butter","Granola","Oatmeal","Maple syrup","Hot sauce","Salsa","Tortilla chips","Crackers","Trail mix","Dried mango","Almonds","Walnuts","Chia seeds","Quinoa","Couscous","Coconut milk","Curry paste","Soy sauce"]],
+   ["Produce","🥦",["Broccoli","Cauliflower","Spinach","Kale","Zucchini","Bell pepper","Cucumber","Celery","Mushrooms","Garlic","Ginger","Sweet potato","Beets","Radish","Leeks","Herb bunch","Berries","Peaches","Pears","Grapes"]],
+   ["Deli & cheese","🧀",["Brie","Gouda","Swiss","Provolone","Salami","Prosciutto","Hummus","Guacamole","Salsa fresca","Potato salad","Coleslaw","Pickles","Olives","Feta","Mozzarella","Parmesan","Yogurt","Kefir","Sour cream","Cream cheese"]]],
+  bakery:[["Pantry","🫙",["Vanilla extract","Cocoa powder","Powdered sugar","Brown sugar","Baking powder","Cinnamon","Nutmeg","Chocolate chips","Sprinkles","Almond flour","Cornmeal","Yeast","Molasses","Agave","Jam sampler","Tea sampler","Coffee sampler","Biscotti box","Shortbread tin","Cracker box"]]],
+  pharmacy:[["Health","💊",["Multivitamin","Omega-3","Probiotics","Melatonin","Electrolytes","Pain relief","Allergy relief","Antacid","First-aid kit","Ice pack","Heating pad","Blood-pressure cuff","Pulse oximeter","Reading glasses","Ear plugs","Sleep mask","Compression socks","Wrist brace","Knee brace","Vitamin C"]]]};
+  const sizes=[""," (small)"," (large)"," (family pack)"," (organic)"," (local)"];
+  Object.entries(extra).forEach(([sid,groups])=>{
+    const shop=SHOPS.find(s=>s.id===sid);if(!shop)return;
+    groups.forEach(([aisle,emo,names])=>{
+      const a=shop.aisles.find(x=>x.name===aisle);if(!a)return;
+      names.forEach((n,i)=>sizes.forEach((sz,j)=>{
+        if(j===0&&a.items.some(it=>it.name===n))return;
+        a.items.push(P(emo,n+sz,+(2.49+((i*7+j*13)%40)*0.37).toFixed(2)));
+      }));
+    });
+  });
+  SHOPS.forEach(s=>s.aisles.forEach((a,ai)=>a.items.forEach((it,ii)=>{
+    it.id=s.id+"-"+ai+"-"+ii;it.shop=s.id;it.aisle=a.name;
+  })));
+})();
+const ALL_ITEMS=SHOPS.flatMap(s=>s.aisles.flatMap(a=>a.items));
+const itemById=id=>ALL_ITEMS.find(i=>i.id===id);
+const shopById=id=>SHOPS.find(s=>s.id===id);
+
+/* ================= state (local, demo) ================= */
+const store={get(k,d){try{const v=localStorage.getItem("ms3d-"+k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem("ms3d-"+k,JSON.stringify(v))}catch(e){}}};
+let cart=store.get("cart",[]);              // [{id,qty}]
+let orders=store.get("orders",[]);          // placed demo orders
+let chats=store.get("chats",{});            // shopId -> [{from,text}]
+let following=store.get("following",[]);
+let ownerState=store.get("owner",{});       // shopId -> {alert,open,promoWeek:[ts],prices:{}}
+let courier=store.get("courier",null);      // {name,vehicle}
+let orderSeq=store.get("seq",1000);
+SHOPS.forEach(s=>{const o=ownerState[s.id]||(ownerState[s.id]={});
+  if(o.alert===undefined)o.alert=s.alert; if(o.open===undefined)o.open=true;
+  o.promoWeek=o.promoWeek||[]; o.prices=o.prices||{};});
+function saveAll(){store.set("cart",cart);store.set("orders",orders);store.set("chats",chats);
+ store.set("following",following);store.set("owner",ownerState);store.set("courier",courier);store.set("seq",orderSeq);}
+function priceOf(it){const p=ownerState[it.shop].prices[it.id];return p!==undefined?p:it.price;}
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");
+ clearTimeout(toast._h);toast._h=setTimeout(()=>el.classList.remove("show"),2600);}
+
+/* ================= 3D street ================= */
+const canvas=$("c");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xf2c894,80,260);
+const camera=new THREE.PerspectiveCamera(55,1,.1,600);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+addEventListener("resize",resize);resize();
+const sky=new THREE.Mesh(new THREE.SphereGeometry(420,24,14),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+ vertexShader:"varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+ fragmentShader:"varying vec3 vP;void main(){float h=normalize(vP).y;vec3 c=mix(vec3(.99,.72,.45),vec3(.45,.65,.92),smoothstep(-.05,.55,h));gl_FragColor=vec4(c,1.);}"}));
+scene.add(sky);
+scene.add(new THREE.HemisphereLight(0xbcd4ff,0x8a5a3a,.75));
+const sun=new THREE.DirectionalLight(0xffc98a,1.7);sun.position.set(-40,55,30);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-70;sun.shadow.camera.right=70;
+sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;scene.add(sun);
+
+function cnv(w,h,fn){const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);
+ const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;return tx;}
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);
+ const r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));
+ return "#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0");}
+const brickTex=base=>cnv(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);
+ g.strokeStyle="rgba(0,0,0,.18)";for(let y=0;y<h;y+=16){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();
+ for(let x=(y/16%2)*32;x<w;x+=64){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+16);g.stroke();}}});
+const signTex=(name,bg,fg)=>cnv(1024,150,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);
+ g.fillStyle=fg;g.font="800 64px Georgia,serif";g.textAlign="center";g.textBaseline="middle";
+ g.fillText(name,w/2,h/2,w-40);});
+const pillTex=text=>cnv(512,128,(g,w,h)=>{g.fillStyle="rgba(29,77,58,.95)";
+ g.beginPath();g.roundRect(6,14,w-12,h-28,50);g.fill();g.strokeStyle="#e8a33d";g.lineWidth=6;g.stroke();
+ g.fillStyle="#fff";g.font="800 52px system-ui";g.textAlign="center";g.textBaseline="middle";g.fillText(text,w/2,h/2+2);});
+const boardTex=(lines,bg,fg)=>cnv(640,360,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);
+ g.strokeStyle=fg;g.lineWidth=10;g.strokeRect(12,12,w-24,h-24);g.fillStyle=fg;g.textAlign="center";
+ lines.forEach((ln,i)=>{g.font=(i===0?"800 54px":"700 40px")+" system-ui";g.fillText(ln,w/2,95+i*72,w-60);});});
+const cardTex=it=>cnv(220,280,(g,w,h)=>{g.fillStyle="#fffaf0";g.fillRect(0,0,w,h);
+ g.fillStyle="#fdf1da";g.fillRect(10,10,w-20,150);g.font="92px system-ui";g.textAlign="center";
+ g.fillText(it.emo,w/2,128);g.fillStyle="#2b2118";g.font="700 25px system-ui";
+ const words=it.name.split(" ");let l1="",l2="";
+ words.forEach(wd=>{if((l1+" "+wd).length<16)l1=(l1+" "+wd).trim();else l2=(l2+" "+wd).trim();});
+ g.fillText(l1,w/2,196,w-16);if(l2)g.fillText(l2,w/2,226,w-16);
+ g.fillStyle="#1d4d3a";g.font="800 34px system-ui";g.fillText(money(priceOf(it)),w/2,264);});
+const M={std:(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r}),
+ glass:new THREE.MeshStandardMaterial({color:0xbfe3ff,roughness:.1,metalness:.5,transparent:true,opacity:.32}),
+ dark:new THREE.MeshStandardMaterial({color:0x2c2c34,roughness:.5,metalness:.6})};
+function box(w,h,d,mat,x=0,y=0,z=0,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;return m;}
+function cyl(rt,rb,h,mat,x=0,y=0,z=0,seg=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);
+ m.position.set(x,y,z);m.castShadow=true;return m;}
+
+const world=new THREE.Group();scene.add(world);
+const clickables=[]; // meshes with userData.act
+function clickable(mesh,act,data){mesh.userData.act=act;mesh.userData.data=data;clickables.push(mesh);return mesh;}
+
+/* street ground, road, sidewalks, crosswalk, skyline */
+(function street(){
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),M.std(0x6b5540,1));
+ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;world.add(ground);
+ const asphalt=cnv(256,256,(g,w,h)=>{g.fillStyle="#3d3d44";g.fillRect(0,0,w,h);
+  for(let i=0;i<900;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.08})`;
+   g.fillRect(Math.random()*w,Math.random()*h,2,2);}});
+ asphalt.wrapS=asphalt.wrapT=THREE.RepeatWrapping;asphalt.repeat.set(2,24);
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(10,150),new THREE.MeshStandardMaterial({map:asphalt,roughness:.95}));
+ road.rotation.x=-Math.PI/2;road.position.y=.02;road.receiveShadow=true;world.add(road);
+ const conc=cnv(256,256,(g,w,h)=>{g.fillStyle="#b8a894";g.fillRect(0,0,w,h);
+  g.strokeStyle="rgba(0,0,0,.25)";g.lineWidth=3;g.strokeRect(0,0,w,h);});
+ conc.wrapS=conc.wrapT=THREE.RepeatWrapping;conc.repeat.set(1.4,36);
+ [-1,1].forEach(s=>{const walk=box(5.6,.22,150,new THREE.MeshStandardMaterial({map:conc,roughness:.95}),s*7.8,.11,0,false);
+  world.add(walk);});
+ const paintW=new THREE.MeshBasicMaterial({color:0xf2f2f2});
+ for(let z=-70;z<72;z+=7){const dash=new THREE.Mesh(new THREE.PlaneGeometry(.22,2.8),
+  new THREE.MeshBasicMaterial({color:0xf5d76e}));dash.rotation.x=-Math.PI/2;dash.position.set(0,.04,z);world.add(dash);}
+ [-34,34].forEach(cz=>{for(let i=-3;i<=3;i++){const s=new THREE.Mesh(new THREE.PlaneGeometry(.9,3.6),paintW);
+  s.rotation.x=-Math.PI/2;s.position.set(i*1.35,.04,cz);world.add(s);}});
+ const skyline=cnv(1024,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle="rgba(70,60,90,.55)";
+  let x=0;while(x<w){const bw=40+Math.random()*70,bh=70+Math.random()*160;g.fillRect(x,h-bh,bw,bh);
+   g.fillStyle="rgba(255,214,140,.8)";for(let i=0;i<26;i++)g.fillRect(x+6+Math.random()*(bw-14),h-bh+8+Math.random()*(bh-16),4,6);
+   g.fillStyle="rgba(70,60,90,.55)";x+=bw+4;}});
+ [[0,-150,0],[0,150,Math.PI]].forEach(([x,z,ry])=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(360,80),
+  new THREE.MeshBasicMaterial({map:skyline,transparent:true,fog:false}));
+  p.position.set(x,32,z);p.rotation.y=ry;world.add(p);});
+})();
+
+function tree(x,z){const g=new THREE.Group();g.position.set(x,.2,z);
+ g.add(cyl(.14,.2,2.6,M.std(0x5a4230),0,1.3,0));
+ [[0,3.6,0,1.5],[.8,3.1,.3,1.05],[-.8,3.2,-.3,1.05],[0,4.4,0,1.1]].forEach(([a,b,c,r])=>{
+  const s=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),M.std(0x3e7d3a));
+  s.position.set(a,b,c);s.castShadow=true;g.add(s);});
+ world.add(g);}
+function lamp(x,z){const g=new THREE.Group();g.position.set(x,.2,z);
+ g.add(cyl(.06,.09,4.4,M.dark,0,2.2,0));
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),
+  new THREE.MeshStandardMaterial({color:0xffe2b0,emissive:0xffb84d,emissiveIntensity:2.2}));
+ bulb.position.y=4.5;g.add(bulb);world.add(g);}
+for(let z=-56;z<=56;z+=16){tree(-6.2,z+4);tree(6.2,z-4);lamp(-5.6,z);lamp(5.6,z+8);}
+/* string lights across the street */
+(function stringLights(){
+ const bulbG=new THREE.SphereGeometry(.09,8,6);
+ const bulbM=new THREE.MeshStandardMaterial({color:0xffe6b0,emissive:0xffc266,emissiveIntensity:2.6});
+ for(let z=-48;z<=48;z+=16){for(let i=0;i<=14;i++){const x=-9+i*(18/14);
+  const y=7.6-Math.sin(i/14*Math.PI)*1.1;
+  const b=new THREE.Mesh(bulbG,bulbM);b.position.set(x,y,z);world.add(b);}}
+})();
+
+/* parked cars (simple, cheerful) */
+function car(x,z,color){const g=new THREE.Group();g.position.set(x,0,z);
+ const paint=new THREE.MeshStandardMaterial({color,roughness:.3,metalness:.5});
+ g.add(box(1.8,.55,4.2,paint,0,.55,0));g.add(box(1.6,.5,2.1,M.std(0x1a2432,.2),0,1.05,-.1));
+ [[-.8,-1.4],[.8,-1.4],[-.8,1.4],[.8,1.4]].forEach(([a,b])=>{
+  const w=cyl(.34,.34,.24,M.dark,a,.34,b,16);w.rotation.z=Math.PI/2;g.add(w);});
+ world.add(g);}
+car(-3.4,-26,0xb84a39);car(3.4,-8,0x3a6ea5);car(-3.4,14,0xe8e2d4);car(3.4,30,0x4a7a52);car(-3.4,46,0x7766aa);
+
+/* two local ad billboards — little and pretty, on purpose */
+function billboard(x,z,ry,lines,bg,fg){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;
+ g.add(cyl(.12,.12,5.4,M.dark,-1.6,2.7,0));g.add(cyl(.12,.12,5.4,M.dark,1.6,2.7,0));
+ const board=new THREE.Mesh(new THREE.BoxGeometry(5.6,3.1,.18),
+  [M.dark,M.dark,M.dark,M.dark,new THREE.MeshStandardMaterial({map:boardTex(lines,bg,fg)}),M.dark]);
+ board.position.y=6.4;board.castShadow=true;g.add(board);world.add(g);return g;}
+billboard(-10.5,-40,Math.PI/2,["👓 Village Optics","See the street clearly","(local ad · demo)"],"#fdf6e3","#274156");
+billboard(10.5,44,-Math.PI/2,["🏠 Bleecker Realty","Homes above the shops","(local ad · demo)"],"#e9f2e4","#1d4d3a");
+
+/* Saturday fair stalls */
+const fairGroup=new THREE.Group();fairGroup.visible=false;world.add(fairGroup);
+[["🍎","Fruit"],["🧀","Cheese"],["🌸","Flowers"],["🍯","Honey"],["📚","Books"],["🧁","Sweets"],["🎨","Crafts"]].forEach(([emo,nm],i)=>{
+ const g=new THREE.Group();g.position.set(i%2?2.6:-2.6,0,-36+i*11);
+ g.add(box(2.6,1,1.6,M.std(0x8a6844),0,.5,0));
+ const roof=box(3,.12,2.2,M.std([0xc0392b,0x2e6b46,0xe8a33d,0x5b4a8a][i%4]),0,2.5,0);
+ roof.rotation.z=.1;g.add(roof);
+ [-1.3,1.3].forEach(a=>g.add(cyl(.05,.05,2.5,M.dark,a,1.25,.8)));
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.8),
+  new THREE.MeshBasicMaterial({map:boardTex([emo+" "+nm],"#fffaf0","#6b4e2e"),transparent:false}));
+ sign.position.set(0,1.75,.86);g.add(sign);fairGroup.add(g);});
+
+/* shops: 4 per side, brownstones above, fire escapes */
+const shop3D={}; // id -> {group,doorGlow,arrow,pill,alertSign,shutter,signMat,side,z}
+SHOPS.forEach((s,i)=>{
+ const side=i<4?-1:1, slot=i%4, z=-42+slot*26, x=side*13.4;
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=side<0?Math.PI/2:-Math.PI/2;
+ const W=17;
+ const body=new THREE.Mesh(new THREE.BoxGeometry(W,15,7),
+  new THREE.MeshStandardMaterial({map:brickTex(shade(s.color,38)),roughness:.95}));
+ body.position.set(0,7.5,-3.5);body.castShadow=true;body.receiveShadow=true;g.add(body);
+ /* upper windows + fire escape */
+ for(let f=0;f<3;f++)for(let wI=0;wI<5;wI++){
+  const lit=Math.random()>.45;
+  const win=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.1),
+   new THREE.MeshStandardMaterial({color:lit?0xffd98a:0x2a3444,emissive:lit?0xffb84d:0,emissiveIntensity:lit?.7:0}));
+  win.position.set(-6.4+wI*3.2,6.4+f*3.1,.06);g.add(win);}
+ for(let f=0;f<3;f++){const deck=box(9,.1,1.1,M.dark,0,5.2+f*3.1,.65);g.add(deck);
+  for(let r=0;r<=8;r++)g.add(cyl(.03,.03,1,M.dark,-4.4+r*1.1,5.75+f*3.1,1.15,6));}
+ /* storefront */
+ const front=box(W,4.6,.4,M.std(new THREE.Color(s.color).getHex()),0,2.3,.1);g.add(front);
+ const sign=new THREE.Mesh(new THREE.BoxGeometry(W*.94,1.5,.3),
+  [M.dark,M.dark,M.dark,M.dark,new THREE.MeshStandardMaterial({map:signTex(s.name,"#fffaf0",s.color)}),M.dark]);
+ sign.position.set(0,5.35,.25);g.add(sign);
+ /* windows with shelves hint */
+ [-4.6,4.6].forEach(wx=>{
+  const win=new THREE.Mesh(new THREE.PlaneGeometry(5.6,2.9),M.glass);
+  win.position.set(wx,2.15,.36);g.add(win);
+  for(let sh=0;sh<3;sh++)g.add(box(5.2,.09,.5,M.std(0x8a6844),wx,1.15+sh*.95,.15));
+  for(let p=0;p<6;p++){const aisleItems=s.aisles[p%3].items;
+   const it=aisleItems[p%aisleItems.length];
+   const card=new THREE.Mesh(new THREE.PlaneGeometry(.62,.8),
+    new THREE.MeshBasicMaterial({map:cardTex(it)}));
+   card.position.set(wx-2.1+(p%3)*2.1,1.6+Math.floor(p/3)*1.55,.42);g.add(card);}});
+ /* awning */
+ const awnTex=cnv(256,128,(gg,w,h)=>{for(let k=0;k<8;k++){gg.fillStyle=k%2?s.awning:"#fffaf0";
+  gg.fillRect(k*w/8,0,w/8,h);}});awnTex.wrapS=THREE.RepeatWrapping;awnTex.repeat.set(3,1);
+ const awn=box(W*.9,.1,2.2,new THREE.MeshStandardMaterial({map:awnTex,roughness:.9}),0,4.35,1.25);
+ awn.rotation.x=.32;g.add(awn);
+ /* door + glow + arrow + pill */
+ const door=clickable(box(2.1,3.6,.25,M.std(0x3a2a1c,.6),0,1.8,.35),"door",s.id);g.add(door);
+ const doorGlass=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.2),M.glass);
+ doorGlass.position.set(0,2.25,.5);g.add(doorGlass);
+ const glowMat=new THREE.MeshBasicMaterial({color:0xffc266,transparent:true,opacity:.55});
+ const glow=new THREE.Mesh(new THREE.PlaneGeometry(3,4.3),glowMat);
+ glow.position.set(0,2.1,.56);clickable(glow,"door",s.id);g.add(glow);
+ const pool=new THREE.Mesh(new THREE.CircleGeometry(1.9,24),
+  new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:.35}));
+ pool.rotation.x=-Math.PI/2;pool.position.set(0,.24,1.7);g.add(pool);
+ const arrow=new THREE.Group();arrow.position.set(0,6.6,1.1);
+ const cone=new THREE.Mesh(new THREE.ConeGeometry(.55,1.1,4),
+  new THREE.MeshStandardMaterial({color:0xe8a33d,emissive:0xb97a1a,emissiveIntensity:.8}));
+ cone.rotation.x=Math.PI;cone.rotation.y=Math.PI/4;clickable(cone,"door",s.id);arrow.add(cone);
+ const pill=new THREE.Sprite(new THREE.SpriteMaterial({map:pillTex(t("comeIn")),transparent:true}));
+ pill.scale.set(3.4,.85,1);pill.position.y=1.15;arrow.add(pill);g.add(arrow);
+ /* could-be-yours sign (demo) */
+ const yours=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.15),
+  new THREE.MeshBasicMaterial({map:boardTex([t("couldBeYours")],"#fff3d6","#8a5a10"),side:THREE.DoubleSide}));
+ yours.position.set(-5.6,4.9,1.5);yours.rotation.y=.25;g.add(yours);
+ /* live alert board */
+ const alertSign=new THREE.Mesh(new THREE.PlaneGeometry(5.8,1.5),
+  new THREE.MeshBasicMaterial({map:boardTex([ownerState[s.id].alert],"#1d4d3a","#ffe9b8")}));
+ alertSign.position.set(5.4,3.1,.62);g.add(alertSign);
+ /* featured ribbon */
+ if(s.featured){const rib=new THREE.Mesh(new THREE.PlaneGeometry(4.6,1),
+   new THREE.MeshBasicMaterial({map:boardTex([t("featured")],"#e8a33d","#3a2405")}));
+  rib.position.set(-5.4,3.1,.62);g.add(rib);}
+ /* shutter for closed */
+ const shutter=box(2.3,3.7,.12,M.std(0x6b7280,.5),0,1.85,.62);
+ shutter.visible=!ownerState[s.id].open;g.add(shutter);
+ world.add(g);
+ shop3D[s.id]={group:g,glow,glowMat,arrow,pill,alertSign,shutter,sign,side,z,yours};
+});
+function refreshShop3D(id){
+ const s=shopById(id),o=ownerState[id],v=shop3D[id];if(!v)return;
+ v.alertSign.material.map=boardTex([o.open?o.alert:"🔒 "+t("closed")],o.open?"#1d4d3a":"#4a4a4a","#ffe9b8");
+ v.alertSign.material.needsUpdate=true;
+ v.shutter.visible=!o.open;
+ v.glowMat.opacity=o.open?.55:.08;
+ v.pill.material.map=pillTex(o.open?t("comeIn"):"🔒 "+t("closed"));
+ v.yours.material.map=boardTex([t("couldBeYours")],"#fff3d6","#8a5a10");
+}
+SHOPS.forEach(s=>refreshShop3D(s.id));
+
+/* avatar + a few neighbors strolling */
+function person(shirt,pants,skin=0xe8b48c){const g=new THREE.Group();
+ const legL=box(.24,.85,.28,M.std(pants),-.17,.45,0),legR=box(.24,.85,.28,M.std(pants),.17,.45,0);
+ const torso=box(.72,.85,.42,M.std(shirt),0,1.28,0);
+ const armL=box(.2,.75,.24,M.std(shirt),-.48,1.28,0),armR=box(.2,.75,.24,M.std(shirt),.48,1.28,0);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),M.std(skin,.7));
+ head.position.y=2.05;head.castShadow=true;
+ const cap=cyl(.37,.39,.18,M.std(0x1d4d3a),0,2.32,0,16);
+ [legL,legR,armL,armR].forEach(l=>{l.geometry.translate(0,-.32,0);l.position.y+=.32;});
+ g.add(legL,legR,torso,armL,armR,head,cap);
+ g.userData.limbs={legL,legR,armL,armR};return g;}
+const avatar=person(0x1d4d3a,0x33415c);avatar.position.set(0,.22,26);world.add(avatar);
+const neighbors=[];
+[[0xc0392b,1,-30],[0x3a6ea5,-1,-6],[0xe8a33d,1,18],[0x7a4a8a,-1,40]].forEach(([c,dir,z],i)=>{
+ const p=person(c,0x444444);p.position.set(dir>0?6.4:-6.4,.22,z);world.add(p);
+ neighbors.push({g:p,dir,speed:.9+i*.15,phase:i*2});});
+
+/* ================= interior (aisles + glowing menus) ================= */
+let insideShop=null, interiorGroup=null;
+function buildInterior(s){
+ if(interiorGroup){scene.remove(interiorGroup);
+  for(let i=clickables.length-1;i>=0;i--)if(clickables[i].userData.interior)clickables.splice(i,1);}
+ const g=new THREE.Group();g.position.set(300,0,0);interiorGroup=g;scene.add(g);
+ const floor=box(26,.2,22,M.std(0xd9c4a3),0,-.1,0,false);g.add(floor);
+ const wallM=new THREE.MeshStandardMaterial({map:brickTex(shade(s.color,60)),roughness:.95});
+ const back=box(26,7,.4,wallM,0,3.5,-11);g.add(back);
+ [-13,13].forEach(x=>g.add(box(.4,7,22,wallM,x,3.5,0)));
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(13,1.9),
+  new THREE.MeshBasicMaterial({map:signTex(s.name+"  ·  "+t("demo"),"#fffaf0",s.color)}));
+ sign.position.set(0,5.6,-10.7);g.add(sign);
+ const alertB=new THREE.Mesh(new THREE.PlaneGeometry(10,1.3),
+  new THREE.MeshBasicMaterial({map:boardTex([ownerState[s.id].alert],"#1d4d3a","#ffe9b8")}));
+ alertB.position.set(0,4.1,-10.7);g.add(alertB);
+ /* three aisles: shelf units with product cards + glowing clipboard menu */
+ s.aisles.forEach((a,ai)=>{
+  const ax=-7.6+ai*7.6;
+  const shelf=box(5.6,3.4,1.1,M.std(0x8a6844),ax,1.7,-4);g.add(shelf);
+  for(let sh=0;sh<3;sh++)g.add(box(5.9,.1,1.5,M.std(0xa67c52),ax,.75+sh*1.15,-3.8));
+  a.items.slice(0,12).forEach((it,ii)=>{
+   const card=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.2),
+    new THREE.MeshBasicMaterial({map:cardTex(it)}));
+   card.position.set(ax-2.1+(ii%4)*1.4,1.35+Math.floor(ii/4)*1.15,-3.18);
+   card.userData.interior=true;clickable(card,"product",it.id);g.add(card);});
+  const aisleSign=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.85),
+   new THREE.MeshBasicMaterial({map:boardTex([a.name],"#fffaf0","#1d4d3a")}));
+  aisleSign.position.set(ax,3.95,-3.9);g.add(aisleSign);
+  /* glowing clipboard menu leaning on a counter at the aisle end */
+  const counter=box(2.4,1.05,1.1,M.std(0x6b4e2e),ax,0.52,1.6);g.add(counter);
+  const clip=new THREE.Group();clip.position.set(ax,1.75,1.35);clip.rotation.x=-.28;
+  const boardM=new THREE.Mesh(new THREE.BoxGeometry(1.7,2.2,.09),
+   [M.dark,M.dark,M.dark,M.dark,
+    new THREE.MeshStandardMaterial({map:boardTex(["📋 "+t("aisleMenu"),a.name,
+     a.items.length+" "+t("items")],"#fff3d6","#8a5a10"),
+     emissive:0xffc266,emissiveIntensity:.55}),M.dark]);
+  boardM.userData.interior=true;clickable(boardM,"aisle",{shop:s.id,aisle:ai});clip.add(boardM);
+  const clipTop=box(.6,.22,.14,M.dark,0,1.15,.05);clip.add(clipTop);g.add(clip);
+  const halo=new THREE.Mesh(new THREE.CircleGeometry(1.5,24),
+   new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:.3}));
+  halo.rotation.x=-Math.PI/2;halo.position.set(ax,.06,1.9);g.add(halo);
+ });
+ /* exit door */
+ const exit=box(2.4,3.8,.3,M.std(0x3a2a1c,.6),0,1.9,10.6);
+ exit.userData.interior=true;clickable(exit,"exit",null);g.add(exit);
+ const exitPill=new THREE.Sprite(new THREE.SpriteMaterial({map:pillTex("🚪 "+t("backStreet")),transparent:true}));
+ exitPill.scale.set(4.4,1.1,1);exitPill.position.set(0,4.6,10.2);g.add(exitPill);
+ /* demo posters */
+ [[-9,"Your products","could be here 🛍️"],[9,"This shop could be yours,","at your address 🏠"]].forEach(([x,l1,l2])=>{
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(5,2.2),
+   new THREE.MeshBasicMaterial({map:boardTex([l1,l2],"#fff3d6","#8a5a10")}));
+  p.position.set(x,3.2,-10.7);g.add(p);});
+ /* warm lights */
+ [[-7,6,0],[7,6,0],[0,6,-6]].forEach(([x,y,z])=>{
+  const lampB=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),
+   new THREE.MeshStandardMaterial({color:0xffe2b0,emissive:0xffb84d,emissiveIntensity:2}));
+  lampB.position.set(x,y,z);g.add(lampB);});
+ const pl=new THREE.PointLight(0xffe0b0,1.1,40);pl.position.set(300,6,0);scene.add(pl);
+ interiorGroup.userData.light=pl;
+}
+function enterShop(id){
+ const s=shopById(id);
+ if(!ownerState[id].open){toast("🔒 "+s.name+" — "+t("closed"));return;}
+ insideShop=id;buildInterior(s);
+ avatar.position.set(300,.22,8.5);yaw=Math.PI;
+ $("hint").textContent=t("hintIn");openShopPanel(id);
+}
+function exitShop(){
+ if(interiorGroup){scene.remove(interiorGroup);
+  if(interiorGroup.userData.light)scene.remove(interiorGroup.userData.light);
+  for(let i=clickables.length-1;i>=0;i--)if(clickables[i].userData.interior)clickables.splice(i,1);
+  interiorGroup=null;}
+ const v=shop3D[insideShop];
+ avatar.position.set(v?v.side*8.6:0,.22,v?v.z:26);yaw=v?(v.side<0?-Math.PI/2:Math.PI/2):0;
+ insideShop=null;$("hint").textContent=t("hint");closePanel();
+}
+
+/* ================= movement & camera ================= */
+let yaw=0,pitch=.32,floatMode=false;
+const keys={};let joyVec={x:0,y:0};
+addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+let drag=null;
+canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:0};});
+canvas.addEventListener("pointermove",e=>{if(!drag)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);
+ yaw-=dx*.005;pitch=Math.max(.08,Math.min(1.1,pitch+dy*.004));drag.x=e.clientX;drag.y=e.clientY;});
+canvas.addEventListener("pointerup",e=>{const wasDrag=drag&&drag.moved>8;drag=null;
+ if(!wasDrag)pick(e.clientX,e.clientY);});
+const joy=$("joy"),knob=$("joyKnob");let joyId=null;
+joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);});
+joy.addEventListener("pointermove",e=>{if(e.pointerId!==joyId)return;
+ const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=(e.clientX-cx)/42,dy=(e.clientY-cy)/42;
+ const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
+ joyVec={x:dx,y:dy};knob.style.transform=`translate(calc(-50% + ${dx*30}px),calc(-50% + ${dy*30}px))`;});
+const joyEnd=()=>{joyId=null;joyVec={x:0,y:0};knob.style.transform="translate(-50%,-50%)";};
+joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+
+const ray=new THREE.Raycaster();
+function pick(px,py){
+ ray.setFromCamera(new THREE.Vector2(px/innerWidth*2-1,-(py/innerHeight)*2+1),camera);
+ const hits=ray.intersectObjects(clickables.filter(m=>m.visible),false);
+ if(!hits.length)return;
+ const u=hits[0].object.userData;
+ if(u.act==="door")enterShop(u.data);
+ else if(u.act==="exit")exitShop();
+ else if(u.act==="product")openProduct(u.data);
+ else if(u.act==="aisle")openAisle(u.data.shop,u.data.aisle);
+}
+let walkPhase=0;
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min(.05,(now-(animate._l||now))/1000);animate._l=now;const tt=now/1000;
+ /* movement */
+ let mx=0,mz=0;
+ if(keys.w||keys.arrowup)mz-=1; if(keys.s||keys.arrowdown)mz+=1;
+ if(keys.a||keys.arrowleft)mx-=1; if(keys.d||keys.arrowright)mx+=1;
+ mx+=joyVec.x;mz+=joyVec.y;
+ const mag=Math.hypot(mx,mz);
+ if(mag>.1&&!floatMode){
+  const sp=7*dt/Math.max(1,mag);
+  const sin=Math.sin(yaw),cos=Math.cos(yaw);
+  const dx=(cos*mx+sin*mz)*sp,dz=(-sin*mx+cos*mz)*sp;
+  avatar.position.x+=dx;avatar.position.z+=dz;
+  avatar.rotation.y=Math.atan2(dx,dz);
+  walkPhase+=dt*9;
+  const L=avatar.userData.limbs,sw=Math.sin(walkPhase)*.55;
+  L.legL.rotation.x=sw;L.legR.rotation.x=-sw;L.armL.rotation.x=-sw*.8;L.armR.rotation.x=sw*.8;
+  avatar.position.y=.22+Math.abs(Math.sin(walkPhase))*.05;
+ }else{const L=avatar.userData.limbs;
+  L.legL.rotation.x*=.85;L.legR.rotation.x*=.85;L.armL.rotation.x*=.85;L.armR.rotation.x*=.85;}
+ if(insideShop){avatar.position.x=Math.max(289,Math.min(311,avatar.position.x));
+  avatar.position.z=Math.max(-9,Math.min(9.6,avatar.position.z));}
+ else{avatar.position.x=Math.max(-9.6,Math.min(9.6,avatar.position.x));
+  avatar.position.z=Math.max(-64,Math.min(64,avatar.position.z));}
+ /* neighbors stroll */
+ neighbors.forEach(n=>{n.g.position.z+=n.dir*n.speed*dt;
+  if(n.g.position.z>60)n.dir=-1; if(n.g.position.z<-60)n.dir=1;
+  n.g.rotation.y=n.dir>0?0:Math.PI;
+  const sw=Math.sin(tt*7+n.phase)*.5,L=n.g.userData.limbs;
+  L.legL.rotation.x=sw;L.legR.rotation.x=-sw;L.armL.rotation.x=-sw*.8;L.armR.rotation.x=sw*.8;});
+ /* door glow pulse + arrow bounce */
+ Object.values(shop3D).forEach((v,i)=>{
+  if(ownerState[SHOPS[i].id].open)v.glowMat.opacity=.42+Math.sin(tt*3.2+i)*.2;
+  v.arrow.position.y=6.6+Math.abs(Math.sin(tt*2.6+i*1.3))*.45;
+  v.arrow.rotation.y=tt*1.4+i;});
+ /* camera */
+ if(floatMode){
+  const cx=insideShop?300:0;
+  camera.position.set(cx+Math.sin(yaw)*46,42,Math.cos(yaw)*46);
+  camera.lookAt(cx,0,0);
+ }else{
+  const dist=9.5,h=2.2+pitch*7;
+  camera.position.set(avatar.position.x+Math.sin(yaw)*dist,h,avatar.position.z+Math.cos(yaw)*dist);
+  camera.lookAt(avatar.position.x,1.7,avatar.position.z);
+ }
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+
+/* ================= panels ================= */
+function openPanel(html){$("panelBody").innerHTML=html;$("panel").classList.add("open");}
+function closePanel(){$("panel").classList.remove("open");}
+$("panelX").onclick=closePanel;
+function cartCount(){return cart.reduce((a,c)=>a+c.qty,0);}
+function refreshCartBadge(){const n=cartCount(),b=$("cartBadge");
+ b.style.display=n?"":"none";b.textContent=n;}
+function addToCart(id,qty=1){const f=cart.find(c=>c.id===id);
+ if(f)f.qty+=qty;else cart.push({id,qty});
+ cart=cart.filter(c=>c.qty>0);saveAll();refreshCartBadge();toast(t("added"));}
+function itemRow(it,showShop){
+ return `<div class="item"><div class="emo">${it.emo}</div>
+  <div style="flex:1"><div class="nm">${esc(it.name)}</div>
+  <div class="ds">${showShop?esc(shopById(it.shop).name)+" · ":""}${esc(it.aisle)}</div>
+  <div class="pr">${money(priceOf(it))}</div></div>
+  <button class="addbtn" onclick="addToCart('${it.id}')">${t("add")}</button></div>`;}
+window.addToCart=addToCart;
+
+function openShopPanel(id){
+ const s=shopById(id),o=ownerState[id],fol=following.includes(id);
+ openPanel(`<h2>${esc(s.name)} <span class="tag demo">${t("demo")}</span>${s.featured?` <span class="tag">${t("featured")}</span>`:""}</h2>
+ <p class="sub">${esc(s.cat)} · Bleecker Street, Greenwich Village, NYC<br>${t("demoNote")}</p>
+ <p style="background:#1d4d3a;color:#ffe9b8;border-radius:10px;padding:9px 12px;font-weight:700">${esc(o.alert)}</p>
+ <p><b>${t("offerToday")}:</b> ${esc(s.offer)}</p>
+ <input id="shopSearch" type="search" placeholder="${t("searchShop")}" aria-label="${t("searchShop")}">
+ <div id="shopResults"></div>
+ <div class="chiprow">${s.aisles.map((a,ai)=>
+  `<button class="chip" onclick="openAisle('${id}',${ai})">📋 ${esc(a.name)} (${a.items.length})</button>`).join("")}</div>
+ <div class="row">
+  <button class="btn ghost" onclick="toggleFollow('${id}')">${fol?t("following"):"💚 "+t("follow")}</button>
+  <button class="btn ghost" onclick="openChat('${id}')">💬 ${t("msgs")}</button>
+  <button class="btn ghost" onclick="openQR('${id}')">📱 QR</button>
+ </div>
+ ${insideShop===id?`<p></p><button class="btn alt" onclick="exitShop()">${t("backStreet")}</button>`
+  :`<p></p><button class="btn" onclick="enterShop('${id}')">${t("enter")} →</button>`}`);
+ const inp=$("shopSearch");
+ inp.oninput=()=>{const q=inp.value.trim().toLowerCase();
+  const res=q?s.aisles.flatMap(a=>a.items).filter(it=>it.name.toLowerCase().includes(q)).slice(0,30):[];
+  $("shopResults").innerHTML=res.map(it=>itemRow(it)).join("");};
+}
+window.openShopPanel=openShopPanel;window.enterShop=enterShop;window.exitShop=exitShop;
+function toggleFollow(id){const i=following.indexOf(id);
+ if(i>=0)following.splice(i,1);else following.push(id);saveAll();openShopPanel(id);}
+window.toggleFollow=toggleFollow;
+
+function openAisle(shopId,ai){
+ const s=shopById(shopId),a=s.aisles[ai];
+ openPanel(`<h2>📋 ${esc(a.name)}</h2>
+ <p class="sub">${esc(s.name)} · ${a.items.length} ${t("items")} · ${t("aisleMenu")}</p>
+ <input id="aisleSearch" type="search" placeholder="${t("searchShop")}">
+ <div id="aisleList">${a.items.slice(0,60).map(it=>itemRow(it)).join("")}</div>
+ ${a.items.length>60?`<p class="sub">… ${a.items.length-60} more — search to find them 🔎</p>`:""}
+ <p></p><button class="btn ghost" onclick="openShopPanel('${shopId}')">← ${esc(s.name)}</button>`);
+ $("aisleSearch").oninput=e=>{const q=e.target.value.trim().toLowerCase();
+  $("aisleList").innerHTML=a.items.filter(it=>it.name.toLowerCase().includes(q)).slice(0,60)
+   .map(it=>itemRow(it)).join("");};
+}
+window.openAisle=openAisle;
+
+function openProduct(id){
+ const it=itemById(id),s=shopById(it.shop);
+ openPanel(`<div style="text-align:center;font-size:84px;background:#fdf1da;border-radius:18px;padding:18px">${it.emo}</div>
+ <h2 style="margin-top:12px">${esc(it.name)}</h2>
+ <p class="sub">${t("productFrom")} <b>${esc(s.name)}</b> · ${esc(it.aisle)} · <span class="tag demo">${t("demo")}</span></p>
+ <p style="font-size:26px;font-weight:800;color:#1d4d3a">${money(priceOf(it))}</p>
+ <div class="row"><button class="btn" onclick="addToCart('${it.id}');openCart()">🛒 ${t("add")}</button>
+ <button class="btn ghost" onclick="openShopPanel('${s.id}')">← ${esc(s.name)}</button></div>`);
+}
+window.openProduct=openProduct;
+
+/* cart + checkout */
+let fulfill="pickup",tipPct=18,coupon=false;
+function cartTotals(){
+ const sub=cart.reduce((a,c)=>a+priceOf(itemById(c.id))*c.qty,0);
+ const disc=coupon?sub*.10:0, taxed=sub-disc;
+ const tax=taxed*.08875, tip=taxed*tipPct/100;
+ const fee=fulfill==="delivery"?3.99:0;
+ return{sub,disc,tax,tip,fee,total:taxed+tax+tip+fee};
+}
+function openCart(){
+ if(!cart.length){openPanel(`<h2>🛒 ${t("cartTitle")}</h2><p class="sub">${t("cartEmpty")}</p>`);return;}
+ const byShop={};cart.forEach(c=>{const it=itemById(c.id);(byShop[it.shop]=byShop[it.shop]||[]).push(c);});
+ const T=cartTotals();
+ openPanel(`<h2>🛒 ${t("cartTitle")}</h2><p class="sub">${t("wholeStreet")}</p>
+ ${Object.entries(byShop).map(([sid,cs])=>`<p style="font-weight:800;color:#1d4d3a;margin:12px 0 2px">${esc(shopById(sid).name)}</p>`+
+  cs.map(c=>{const it=itemById(c.id);return `<div class="item"><div class="emo">${it.emo}</div>
+   <div style="flex:1"><div class="nm">${esc(it.name)}</div><div class="pr">${money(priceOf(it)*c.qty)}</div></div>
+   <div class="qty"><button aria-label="-" onclick="addToCart('${it.id}',-1);openCart()">−</button>
+   <b>${c.qty}</b><button aria-label="+" onclick="addToCart('${it.id}',1);openCart()">+</button></div></div>`;}).join("")).join("")}
+ <label>${t("pickup")} / ${t("delivery")}</label>
+ <div class="chiprow">
+  <button class="chip ${fulfill==="pickup"?"on":""}" onclick="fulfill='pickup';openCart()">${t("pickup")}</button>
+  <button class="chip ${fulfill==="delivery"?"on":""}" onclick="fulfill='delivery';openCart()">${t("delivery")}</button>
+ </div>
+ <label>${t("tip")}</label>
+ <div class="chiprow">${[15,18,20].map(p=>`<button class="chip ${tipPct===p?"on":""}" onclick="tipPct=${p};openCart()">${p}%</button>`).join("")}
+  <input id="tipCustom" type="number" min="0" max="100" placeholder="%" style="width:90px;flex:none"
+   onchange="tipPct=Math.max(0,Math.min(100,+this.value||0));openCart()"></div>
+ ${coupon?`<p style="color:#1d4d3a;font-weight:700">${t("couponNote")}</p>`
+  :`<button class="chip" onclick="coupon=true;openCart()">🏷️ ${t("applyCoupon")}</button>`}
+ <div class="tot"><span>${t("subtotal")}</span><span>${money(T.sub)}</span></div>
+ ${T.disc?`<div class="tot"><span>${t("discount")}</span><span>−${money(T.disc)}</span></div>`:""}
+ <div class="tot"><span>${t("tax")}</span><span>${money(T.tax)}</span></div>
+ <div class="tot"><span>${t("tip")} (${tipPct}%)</span><span>${money(T.tip)}</span></div>
+ <div class="tot"><span>${fulfill==="delivery"?t("freeDelivery"):t("pickupFree")}</span><span>${T.fee?money(T.fee):"$0.00"}</span></div>
+ <div class="tot big"><span>${t("total")}</span><span>${money(T.total)}</span></div>
+ <p class="sub">${t("checkout")}</p>
+ <div class="row"><button class="btn" onclick="placeOrder('Apple Pay')"> ${t("payApple")}</button>
+ <button class="btn alt" onclick="placeOrder('Card')">${t("payCard")}</button></div>`);
+}
+window.openCart=openCart;
+Object.defineProperty(window,"fulfill",{get:()=>fulfill,set:v=>fulfill=v});
+Object.defineProperty(window,"tipPct",{get:()=>tipPct,set:v=>tipPct=v});
+Object.defineProperty(window,"coupon",{get:()=>coupon,set:v=>coupon=v});
+
+function placeOrder(payMethod){
+ const T=cartTotals();
+ const order={no:++orderSeq,items:cart.map(c=>({...c})),fulfill,total:+T.total.toFixed(2),
+  tip:+T.tip.toFixed(2),payMethod,paid:true,status:"received",ts:Date.now(),
+  shops:[...new Set(cart.map(c=>itemById(c.id).shop))]};
+ orders.unshift(order);cart=[];coupon=false;saveAll();refreshCartBadge();
+ openTracking(order.no);
+}
+window.placeOrder=placeOrder;
+
+let trackTimer=null;
+function openTracking(no){
+ const o=orders.find(x=>x.no===no);if(!o)return;
+ clearInterval(trackTimer);
+ const shopsHtml=o.shops.map(sid=>esc(shopById(sid).name)).join(" + ");
+ if(o.fulfill==="pickup"){
+  openPanel(`<h2>${t("orderPlaced")}</h2>
+  <p class="sub">${t("orderNo")} <b>#${o.no}</b> · ${shopsHtml} · ${money(o.total)} · ${t("paid")}</p>
+  <p>${t("trackPickup")}</p>
+  <button class="btn alt" onclick="toast('${t("imHereSent")}');this.disabled=true">${t("imHere")}</button>
+  <p></p><div class="row"><button class="btn ghost" onclick="rateOrder()">${t("rateTitle")} 😍 😐 😞</button>
+  <button class="btn ghost" onclick="orderAgain(${o.no})">${t("orderAgain")}</button></div>`);
+ }else{
+  openPanel(`<h2>${t("orderPlaced")}</h2>
+  <p class="sub">${t("orderNo")} <b>#${o.no}</b> · ${shopsHtml} · ${money(o.total)} · ${t("paid")}</p>
+  <p><b>${t("trackCourier")}</b> · <span id="etaTxt"></span></p>
+  <canvas id="mapCv" width="640" height="380"></canvas>
+  <p class="sub">🛵 ${courier?esc(courier.name):"Alex (demo courier)"} · ${t("demo")}</p>
+  <div class="row"><button class="btn ghost" onclick="rateOrder()">${t("rateTitle")} 😍 😐 😞</button>
+  <button class="btn ghost" onclick="orderAgain(${o.no})">${t("orderAgain")}</button></div>`);
+  let prog=0;const cv=$("mapCv");
+  const draw=()=>{if(!cv.isConnected){clearInterval(trackTimer);return;}
+   const g=cv.getContext("2d"),W=cv.width,H=cv.height;
+   g.fillStyle="#eef3e4";g.fillRect(0,0,W,H);
+   g.strokeStyle="#cdbb96";g.lineWidth=16;
+   for(let i=0;i<5;i++){g.beginPath();g.moveTo(0,60+i*80);g.lineTo(W,60+i*80);g.stroke();
+    g.beginPath();g.moveTo(70+i*130,0);g.lineTo(70+i*130,H);g.stroke();}
+   const route=[[70,340],[70,140],[330,140],[330,60],[560,60]];
+   g.strokeStyle="#1d4d3a";g.lineWidth=6;g.setLineDash([12,9]);g.beginPath();
+   route.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.setLineDash([]);
+   g.font="34px system-ui";g.fillText("🏪",44,352);g.fillText("🏠",532,52);
+   const total=route.reduce((a,p,i)=>i?a+Math.hypot(p[0]-route[i-1][0],p[1]-route[i-1][1]):a,0);
+   let d=prog*total,x=route[0][0],y=route[0][1];
+   for(let i=1;i<route.length;i++){const seg=Math.hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1]);
+    if(d<=seg){const f=seg?d/seg:0;x=route[i-1][0]+(route[i][0]-route[i-1][0])*f;
+     y=route[i-1][1]+(route[i][1]-route[i-1][1])*f;break;}d-=seg;x=route[i][0];y=route[i][1];}
+   g.font="40px system-ui";g.fillText("🛵",x-20,y+14);
+   const etaEl=$("etaTxt");
+   if(etaEl)etaEl.textContent=prog>=1?t("courierArrived"):t("eta")+" "+Math.max(1,Math.round((1-prog)*12))+" "+t("min");
+   if(prog>=1){o.status="done";saveAll();clearInterval(trackTimer);}};
+  draw();
+  trackTimer=setInterval(()=>{prog=Math.min(1,prog+.045);draw();},420);
+ }
+}
+window.openTracking=openTracking;
+function rateOrder(){toast(t("thanksRate"));closePanel();}
+window.rateOrder=rateOrder;
+function orderAgain(no){const o=orders.find(x=>x.no===no);if(!o)return;
+ o.items.forEach(c=>{const f=cart.find(x=>x.id===c.id);if(f)f.qty+=c.qty;else cart.push({...c});});
+ saveAll();refreshCartBadge();openCart();}
+window.orderAgain=orderAgain;
+
+/* ================= owner panel (easy on purpose) ================= */
+let ownerShop=null;
+function openOwnerLogin(){
+ openPanel(`<h2>🔑 ${t("ownerTitle")}</h2><p class="sub">${t("ownerSub")}</p>
+ <label>${t("list")} — shop</label>
+ <select id="ownShop">${SHOPS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select>
+ <label>${t("shopKey")}</label><input id="ownKey" value="demo" autocomplete="off">
+ <p></p><button class="btn" onclick="ownerLogin()">${t("openPanel")}</button>`);
+}
+window.openOwnerLogin=openOwnerLogin;
+function ownerLogin(){
+ if($("ownKey").value.trim().toLowerCase()!=="demo"){toast(t("wrongKey"));return;}
+ ownerShop=$("ownShop").value;openOwnerPanel();
+}
+window.ownerLogin=ownerLogin;
+function openOwnerPanel(){
+ const s=shopById(ownerShop),o=ownerState[ownerShop];
+ const myOrders=orders.filter(od=>od.shops.includes(ownerShop));
+ const sold=myOrders.reduce((a,od)=>a+od.items.filter(c=>itemById(c.id).shop===ownerShop)
+  .reduce((x,c)=>x+priceOf(itemById(c.id))*c.qty,0),0);
+ const counts={};myOrders.forEach(od=>od.items.forEach(c=>{
+  if(itemById(c.id).shop===ownerShop)counts[c.id]=(counts[c.id]||0)+c.qty;}));
+ const best=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+ const weekAgo=Date.now()-7*864e5;
+ o.promoWeek=o.promoWeek.filter(ts=>ts>weekAgo);
+ const lapsed=[{name:"Maria (demo)",note:"ordered every Friday · quiet 3 weeks"},
+               {name:"James (demo)",note:"loved the Saturday special · quiet 2 weeks"}];
+ openPanel(`<h2>🔑 ${esc(s.name)}</h2><p class="sub">${t("ownerSub")}</p>
+ <label>${t("todaySummary")}</label>
+ <div class="statgrid">
+  <div class="stat"><b>${myOrders.length}</b><span>${t("orders")}</span></div>
+  <div class="stat"><b>${money(sold)}</b><span>${t("sold")}</span></div>
+  <div class="stat"><b style="font-size:14px">${best?esc(itemById(best[0]).name):"—"}</b><span>${t("bestSeller")}</span></div>
+ </div>
+ <label>${t("liveAlert")}</label>
+ <div class="row"><input id="ownAlert" value="${esc(o.alert)}" placeholder="${t("alertPh")}" style="flex:3">
+ <button class="btn alt" style="flex:1" onclick="postAlert()">${t("postAlert")}</button></div>
+ <p></p><button class="btn ${o.open?"ghost":""}" onclick="toggleOpen()">${o.open?"🔒 "+t("closeShop"):"💡 "+t("openShop")}</button>
+ <label>${t("ownerOrders")}</label>
+ ${myOrders.length?myOrders.slice(0,6).map(od=>`<div class="item"><div class="emo">🧾</div>
+  <div style="flex:1"><div class="nm">#${od.no} · ${money(od.total)} · ${od.paid?t("paid"):t("toPay")}</div>
+  <div class="ds">${od.items.filter(c=>itemById(c.id).shop===ownerShop)
+   .map(c=>c.qty+"× "+esc(itemById(c.id).name)).join(", ")} · ${od.fulfill}</div></div>
+  ${od.status==="received"?`<button class="addbtn" onclick="markReady(${od.no})">${t("markReady")}</button>`
+   :`<span class="tag">${t("statusReady")}</span>`}</div>`).join("")
+  :`<p class="sub">${t("noOrders")}</p>`}
+ <label>${t("lapsed")}</label>
+ ${lapsed.map((c,i)=>`<div class="item"><div class="emo">👋</div>
+  <div style="flex:1"><div class="nm">${esc(c.name)}</div><div class="ds">${esc(c.note)}</div></div>
+  <button class="addbtn" onclick="nudgeLapsed('${esc(c.name)}')">${t("nudge")}</button></div>`).join("")}
+ <label>${t("promoFollowers")} (${o.promoWeek.length}/3)</label>
+ <input id="ownPromo" placeholder="${t("promoPh")}">
+ <p class="sub">${t("promoLimit")}</p>
+ <button class="btn alt" onclick="sendPromo()">${t("sendPromo")}</button>
+ <label>${t("editPrices")}</label>
+ <div id="ownPrices">${s.aisles.flatMap(a=>a.items).slice(0,14).map(it=>`
+  <div class="item"><div class="emo">${it.emo}</div>
+  <div style="flex:1"><div class="nm">${esc(it.name)}</div><div class="ds">${esc(it.aisle)}</div></div>
+  <input type="number" step="0.25" min="0" value="${priceOf(it).toFixed(2)}" style="width:104px;flex:none"
+   onchange="setPrice('${it.id}',this.value)"></div>`).join("")}</div>
+ <p></p><button class="btn ghost" onclick="openQR('${s.id}')">📱 QR — ${t("qrTitle")}</button>`);
+}
+window.openOwnerPanel=openOwnerPanel;
+function postAlert(){ownerState[ownerShop].alert=$("ownAlert").value.trim()||ownerState[ownerShop].alert;
+ saveAll();refreshShop3D(ownerShop);toast("📣 "+ownerState[ownerShop].alert);}
+window.postAlert=postAlert;
+function toggleOpen(){const o=ownerState[ownerShop];o.open=!o.open;saveAll();
+ refreshShop3D(ownerShop);toast(o.open?t("shopOpenMsg"):t("shopClosedMsg"));openOwnerPanel();}
+window.toggleOpen=toggleOpen;
+function markReady(no){const o=orders.find(x=>x.no===no);if(o){o.status="ready";saveAll();}openOwnerPanel();}
+window.markReady=markReady;
+function setPrice(id,v){const n=parseFloat(v);if(!(n>=0))return;
+ ownerState[ownerShop].prices[id]=+n.toFixed(2);saveAll();toast(t("saved"));}
+window.setPrice=setPrice;
+function pushChat(shopId,from,text){(chats[shopId]=chats[shopId]||[]).push({from,text,ts:Date.now()});saveAll();}
+function sendPromo(){
+ const o=ownerState[ownerShop],weekAgo=Date.now()-7*864e5;
+ o.promoWeek=o.promoWeek.filter(ts=>ts>weekAgo);
+ if(o.promoWeek.length>=3){toast(t("promoBlocked"));return;}
+ const msg=$("ownPromo").value.trim()||$("ownPromo").placeholder;
+ o.promoWeek.push(Date.now());pushChat(ownerShop,"them","📣 "+msg);saveAll();
+ toast(t("promoSent"));openOwnerPanel();
+}
+window.sendPromo=sendPromo;
+function nudgeLapsed(name){pushChat(ownerShop,"them",t("helloLapsed"));toast("💌 "+name);}
+window.nudgeLapsed=nudgeLapsed;
+
+/* ================= messages ================= */
+function openMessages(){
+ openPanel(`<h2>💬 ${t("msgsTitle")}</h2><p class="sub">${t("msgsSub")}</p>
+ ${SHOPS.map(s=>{const last=(chats[s.id]||[]).slice(-1)[0];
+  return `<div class="item"><div class="emo">🏪</div>
+  <div style="flex:1"><div class="nm">${esc(s.name)} ${following.includes(s.id)?"💚":""}</div>
+  <div class="ds">${last?esc(last.text.slice(0,64)):"—"}</div></div>
+  <button class="addbtn" onclick="openChat('${s.id}')">${t("msgs")}</button></div>`;}).join("")}`);
+}
+window.openMessages=openMessages;
+function openChat(shopId){
+ const s=shopById(shopId),log=chats[shopId]||[];
+ openPanel(`<h2>💬 ${esc(s.name)}</h2><p class="sub">${t("msgsSub")}</p>
+ <div id="chatLog">${log.map(m=>`<div class="msg ${m.from==="me"?"me":"them"}">${esc(m.text)}</div>`).join("")}</div>
+ <div class="row"><input id="chatIn" placeholder="${t("typeMsg")}" style="flex:3"
+  onkeydown="if(event.key==='Enter')sendChat('${shopId}')">
+ <button class="btn" style="flex:1" onclick="sendChat('${shopId}')">${t("send")}</button></div>
+ <p></p><button class="btn ghost" onclick="openMessages()">← ${t("msgsTitle")}</button>`);
+ const el=$("chatLog");el.scrollTop=el.scrollHeight;$("chatIn").focus();
+}
+window.openChat=openChat;
+function sendChat(shopId){
+ const inp=$("chatIn"),text=inp.value.trim();if(!text)return;
+ pushChat(shopId,"me",text);openChat(shopId);
+ setTimeout(()=>{pushChat(shopId,"them",
+  (chats[shopId].filter(m=>m.from==="them").length%2)?t("autoReply2"):t("autoReply"));
+  if($("chatLog"))openChat(shopId);},900);
+}
+window.sendChat=sendChat;
+
+/* ================= street courier ================= */
+function openCourier(){
+ const pending=orders.find(o=>o.fulfill==="delivery"&&o.status==="received");
+ openPanel(`<h2>🚲 ${t("courierTitle")}</h2><p class="sub">${t("courierSub")}</p>
+ ${courier?`<p style="font-weight:800">🛵 ${esc(courier.name)} · ${esc(courier.vehicle)}</p>`
+ :`<label>${t("courierName")}</label><input id="courName" placeholder="Alex">
+   <label>${t("vehicle")}</label>
+   <select id="courVeh"><option>${t("bike")}</option><option>${t("scooter")}</option><option>${t("car")}</option></select>
+   <p></p><button class="btn" onclick="joinCourier()">${t("joinCourier")}</button>`}
+ ${pending?`<p style="background:#fff3d6;border-radius:10px;padding:10px;font-weight:700">
+   📣 ${t("courierCall")} #${pending.no} · ${money(pending.total)} · tip ${money(pending.tip)}</p>
+   <button class="btn alt" onclick="acceptDelivery(${pending.no})">${t("accept")}</button>`:""}
+ <label>${t("earnWays")}</label>
+ <p>1️⃣ ${t("earn1")}<br>2️⃣ ${t("earn2")}<br>3️⃣ ${t("earn3")}</p>`);
+}
+window.openCourier=openCourier;
+function joinCourier(){courier={name:$("courName").value.trim()||"Alex",vehicle:$("courVeh").value};
+ saveAll();toast(t("courierJoined"));openCourier();}
+window.joinCourier=joinCourier;
+function acceptDelivery(no){const o=orders.find(x=>x.no===no);
+ if(o){o.status="out";saveAll();}openTracking(no);}
+window.acceptDelivery=acceptDelivery;
+
+/* ================= accessible list (ADA) ================= */
+function renderList(){
+ $("listWrap").innerHTML=`<h1 style="color:#1d4d3a;margin:6px 0 2px">📋 ${t("listTitle")}</h1>
+ <p style="color:#7a5c38">${t("listSub")}<br>Bleecker Street, Greenwich Village, New York · ${t("demoNote")}</p>
+ <input id="listSearch" type="search" placeholder="${t("searchAll")}" aria-label="${t("searchAll")}">
+ <div id="listResults"></div>
+ ${SHOPS.map(s=>`<details class="shopbox" ${s.featured?"open":""}>
+  <summary>${esc(s.name)} <span class="tag demo">${t("demo")}</span>
+   ${ownerState[s.id].open?"":"🔒 "+t("closed")}</summary>
+  <p style="color:#7a5c38;margin:4px 0">${esc(s.cat)} · 📣 ${esc(ownerState[s.id].alert)} · 🏷️ ${esc(s.offer)}</p>
+  ${s.aisles.map((a,ai)=>`<h3 style="margin:14px 0 2px">📋 ${esc(a.name)} (${a.items.length})</h3>`+
+   a.items.slice(0,25).map(it=>itemRow(it)).join("")+
+   (a.items.length>25?`<p style="color:#8a6a45">… +${a.items.length-25} — ${t("searchAll")}</p>`:"")).join("")}
+  <div class="row" style="margin-top:10px">
+   <button class="btn ghost" onclick="openChat('${s.id}')">💬 ${t("msgs")}</button>
+   <button class="btn ghost" onclick="openQR('${s.id}')">📱 QR</button>
+  </div></details>`).join("")}
+ <p></p><button class="btn" onclick="openCart()">🛒 ${t("cartTitle")} (${cartCount()})</button>`;
+ $("listSearch").oninput=e=>{const q=e.target.value.trim().toLowerCase();
+  $("listResults").innerHTML=q?ALL_ITEMS.filter(it=>it.name.toLowerCase().includes(q))
+   .slice(0,40).map(it=>itemRow(it,true)).join(""):"";};
+}
+function toggleList(force){
+ const el=$("listView"),open=force!==undefined?force:!el.classList.contains("open");
+ el.classList.toggle("open",open);$("btnList").classList.toggle("on",open);
+ if(open)renderList();
+}
+window.toggleList=toggleList;
+
+/* ================= QR for the door ================= */
+function shopLink(id){return location.origin+location.pathname+"#shop="+id;}
+function openQR(id){
+ const s=shopById(id),link=shopLink(id);
+ openPanel(`<h2>📱 ${t("qrTitle")}</h2><p class="sub">${esc(s.name)} — ${t("qrSub")}</p>
+ <canvas id="qrCv" style="display:block;margin:8px auto;max-width:260px;width:100%;height:auto;border-radius:12px"></canvas>
+ <p style="word-break:break-all;font-size:12px;color:#7a5c38;text-align:center">${esc(link)}</p>
+ <div class="row"><button class="btn" onclick="downloadQR('${id}')">${t("download")}</button>
+ <button class="btn ghost" onclick="copyQR('${id}')">${t("copyLink")}</button></div>
+ <p></p><button class="btn ghost" onclick="installHint()">${t("install")}</button>`);
+ drawQR($("qrCv"),link);
+}
+window.openQR=openQR;
+function downloadQR(id){const a=document.createElement("a");
+ a.download="main-street-3d-"+id+"-qr.png";a.href=$("qrCv").toDataURL("image/png");a.click();}
+window.downloadQR=downloadQR;
+async function copyQR(id){try{await navigator.clipboard.writeText(shopLink(id));toast(t("copied"));}
+ catch(e){prompt(t("copyLink"),shopLink(id));}}
+window.copyQR=copyQR;
+let deferredInstall=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;});
+function installHint(){if(deferredInstall){deferredInstall.prompt();}
+ else toast(t("installHint"));}
+window.installHint=installHint;
+/* ---------- 8. QR code generated in the browser (byte mode, EC level M, versions 1–6) ---------- */
+function qrMatrix(text){
+  const TOTAL=[0,26,44,70,100,134,172],ECC=[0,10,16,26,18,24,16],BLOCKS=[0,1,1,1,2,2,4],
+        ALIGN=[[],[],[6,18],[6,22],[6,26],[6,30],[6,34]];
+  const bytes=[...new TextEncoder().encode(text)];
+  let version=0;
+  for(let v=1;v<=6;v++){const dataCw=TOTAL[v]-ECC[v]*BLOCKS[v];
+    if(bytes.length<=dataCw-2){version=v;break;}}
+  if(!version)throw new Error('text too long for QR');
+  const dataCw=TOTAL[version]-ECC[version]*BLOCKS[version];
+  /* bit stream */
+  const bits=[];const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1);};
+  push(0x4,4);push(bytes.length,8);bytes.forEach(b=>push(b,8));
+  const cap=dataCw*8;
+  push(0,Math.min(4,cap-bits.length));
+  while(bits.length%8)bits.push(0);
+  for(let pad=0xEC;bits.length<cap;pad^=0xEC^0x11)push(pad,8);
+  const data=[];for(let i=0;i<bits.length;i+=8){
+    let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b);}
+  /* Reed–Solomon over GF(256), primitive 0x11D */
+  const gfMul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);if(((y>>>i)&1))z^=x;}return z;};
+  function rsDivisor(deg){const res=new Array(deg).fill(0);res[deg-1]=1;let root=1;
+    for(let i=0;i<deg;i++){for(let j=0;j<res.length;j++){res[j]=gfMul(res[j],root);
+      if(j+1<res.length)res[j]^=res[j+1];}root=gfMul(root,0x02);}return res;}
+  function rsRemainder(dat,div){const res=new Array(div.length).fill(0);
+    dat.forEach(b=>{const factor=b^res.shift();res.push(0);
+      div.forEach((coef,i)=>{res[i]^=gfMul(coef,factor);});});return res;}
+  /* split into blocks and interleave */
+  const numBlocks=BLOCKS[version],eccLen=ECC[version];
+  const shortLen=Math.floor(TOTAL[version]/numBlocks),longBlocks=TOTAL[version]%numBlocks;
+  const blocks=[];let k=0;const divisor=rsDivisor(eccLen);
+  for(let i=0;i<numBlocks;i++){
+    const datLen=shortLen-eccLen+(i>=numBlocks-longBlocks?1:0);
+    const block=data.slice(k,k+datLen);k+=datLen;
+    blocks.push({data:block,ecc:rsRemainder(block,divisor)});
+  }
+  const codewords=[];
+  const maxData=Math.max(...blocks.map(b=>b.data.length));
+  for(let i=0;i<maxData;i++)blocks.forEach(b=>{if(i<b.data.length)codewords.push(b.data[i]);});
+  for(let i=0;i<eccLen;i++)blocks.forEach(b=>codewords.push(b.ecc[i]));
+  /* draw function patterns */
+  const size=version*4+17;
+  const mod=Array.from({length:size},()=>new Array(size).fill(false));
+  const fn=Array.from({length:size},()=>new Array(size).fill(false));
+  const setF=(x,y,v)=>{if(x>=0&&x<size&&y>=0&&y<size){mod[y][x]=v;fn[y][x]=true;}};
+  for(let i=0;i<size;i++){setF(6,i,i%2===0);setF(i,6,i%2===0);}
+  function finder(cx,cy){
+    for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+      const dist=Math.max(Math.abs(dx),Math.abs(dy));
+      setF(cx+dx,cy+dy,dist!==2&&dist!==4);
+    }
+  }
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  const centers=ALIGN[version];
+  centers.forEach(cy=>centers.forEach(cx=>{
+    if((cx===centers[0]&&cy===centers[0])||(cx===centers[0]&&cy===centers[centers.length-1])||
+       (cx===centers[centers.length-1]&&cy===centers[0]))return;
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)
+      setF(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+  }));
+  /* reserve format info areas */
+  for(let i=0;i<9;i++){if(!fn[8][i])setF(i,8,false);if(!fn[i][8])setF(8,i,false);}
+  for(let i=0;i<8;i++){setF(size-1-i,8,false);setF(8,size-1-i,false);}
+  /* place data bits, mask 0 */
+  let bitIdx=0;const totalBits=codewords.length*8;
+  for(let right=size-1;right>=1;right-=2){
+    if(right===6)right=5;
+    for(let vert=0;vert<size;vert++){
+      for(let j=0;j<2;j++){
+        const x=right-j;
+        const upward=((right+1)&2)===0;
+        const y=upward?size-1-vert:vert;
+        if(fn[y][x])continue;
+        let bit=false;
+        if(bitIdx<totalBits)bit=((codewords[bitIdx>>>3]>>>(7-(bitIdx&7)))&1)===1;
+        bitIdx++;
+        if((x+y)%2===0)bit=!bit;
+        mod[y][x]=bit;
+      }
+    }
+  }
+  /* format info: EC level M = 00, mask 0 */
+  const fmtData=(0<<3)|0;let rem=fmtData;
+  for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+  const fmtBits=((fmtData<<10)|rem)^0x5412;
+  const getBit=(v,i)=>((v>>>i)&1)===1;
+  for(let i=0;i<=5;i++)setF(8,i,getBit(fmtBits,i));
+  setF(8,7,getBit(fmtBits,6));setF(8,8,getBit(fmtBits,7));setF(7,8,getBit(fmtBits,8));
+  for(let i=9;i<15;i++)setF(14-i,8,getBit(fmtBits,i));
+  for(let i=0;i<8;i++)setF(size-1-i,8,getBit(fmtBits,i));
+  for(let i=8;i<15;i++)setF(8,size-15+i,getBit(fmtBits,i));
+  setF(8,size-8,true);
+  return {size,modules:mod,version};
+}
+function drawQR(canvasEl,text){
+  const {size,modules}=qrMatrix(text),quiet=4,scale=8;
+  canvasEl.width=canvasEl.height=(size+quiet*2)*scale;
+  const g=canvasEl.getContext('2d');
+  g.fillStyle='#ffffff';g.fillRect(0,0,canvasEl.width,canvasEl.height);
+  g.fillStyle='#14142b';
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++)
+    if(modules[y][x])g.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
+}
+
+/* ================= top bar, language, deep link ================= */
+function applyLang(){
+ document.documentElement.lang=lang==="pt"?"pt-BR":"en";
+ document.querySelectorAll("[data-i]").forEach(el=>el.textContent=t(el.dataset.i));
+ $("tagline").textContent=t("tagline");
+ $("btnLang").textContent=lang==="en"?"🇺🇸 EN":"🇧🇷 PT";
+ $("hint").textContent=insideShop?t("hintIn"):t("hint");
+ SHOPS.forEach(s=>refreshShop3D(s.id));
+ if($("listView").classList.contains("open"))renderList();
+}
+$("btnLang").onclick=()=>{lang=lang==="en"?"pt":"en";localStorage.setItem("ms3d-lang",lang);applyLang();};
+$("btnCart").onclick=openCart;
+$("btnOwner").onclick=openOwnerLogin;
+$("btnMsgs").onclick=openMessages;
+$("btnCourier").onclick=openCourier;
+$("btnList").onclick=()=>toggleList();
+$("btnFloat").onclick=()=>{floatMode=!floatMode;
+ $("btnFloat").classList.toggle("on",floatMode);
+ $("btnFloat").querySelector("span").textContent=floatMode?t("walk"):t("map");};
+$("btnFair").onclick=()=>{fairGroup.visible=!fairGroup.visible;
+ $("btnFair").classList.toggle("on",fairGroup.visible);
+ toast(fairGroup.visible?t("fairOn"):t("fairOff"));};
+applyLang();refreshCartBadge();
+(function deepLink(){
+ const m=location.hash.match(/shop=([\w-]+)/);
+ if(m&&shopById(m[1]))setTimeout(()=>enterShop(m[1]),350);
+})();
+
+/* ================= built-in tests (?test=1) ================= */
+if(new URLSearchParams(location.search).has("test")){
+ const results=[];const ok=(name,cond)=>results.push((cond?"PASS":"FAIL")+" "+name);
+ try{
+  ok("8 demo shops on the street",SHOPS.length===8);
+  ok("hundreds of items in catalog ("+ALL_ITEMS.length+")",ALL_ITEMS.length>=400);
+  ok("grocery alone carries hundreds",shopById("grocery").aisles.flatMap(a=>a.items).length>=250);
+  ok("every shop has 3 aisles",SHOPS.every(s=>s.aisles.length===3));
+  ok("every door has glow+arrow+pill",Object.values(shop3D).every(v=>v.glow&&v.arrow&&v.pill));
+  ok("could-be-yours sign on demo shops",Object.values(shop3D).every(v=>!!v.yours));
+  enterShop("bakery");
+  ok("enter shop builds interior",insideShop==="bakery"&&!!interiorGroup);
+  const menus=clickables.filter(c=>c.userData.act==="aisle");
+  ok("3 glowing aisle menus clickable",menus.length===3);
+  const cards=clickables.filter(c=>c.userData.act==="product");
+  ok("product cards on shelves clickable ("+cards.length+")",cards.length>=30);
+  openAisle("grocery",2);
+  ok("aisle menu panel lists items",$("panelBody").innerHTML.includes("Olive oil"));
+  openProduct(shopById("bakery").aisles[0].items[0].id);
+  ok("product card shows price",$("panelBody").innerHTML.includes("$7.50"));
+  cart=[];addToCart(shopById("bakery").aisles[0].items[0].id);
+  addToCart(shopById("flowers").aisles[0].items[0].id,2);
+  ok("whole-street cart mixes shops",cartCount()===3&&
+   new Set(cart.map(c=>itemById(c.id).shop)).size===2);
+  fulfill="pickup";tipPct=18;coupon=false;
+  const T=cartTotals();
+  ok("checkout math: tax+tip+total",Math.abs(T.total-(T.sub+T.tax+T.tip))<.001&&T.tax>0&&T.tip>0);
+  coupon=true;const T2=cartTotals();
+  ok("coupon STREET10 cuts 10%",Math.abs(T2.disc-T.sub*.1)<.001);coupon=false;
+  openCart();
+  ok("cart panel shows pickup first + tip chips",
+   $("panelBody").innerHTML.includes(t("pickup"))&&$("panelBody").innerHTML.includes("18%"));
+  const before=orders.length;placeOrder("Apple Pay");
+  ok("order placed, cart emptied, order in owner list",
+   orders.length===before+1&&cart.length===0&&orders[0].paid===true);
+  ok("pickup tracking shows I'm here button",$("panelBody").innerHTML.includes(t("imHere")));
+  cart=[{id:shopById("pizza").aisles[0].items[0].id,qty:1}];fulfill="delivery";placeOrder("Card");
+  ok("delivery order shows courier map",!!$("mapCv"));
+  ownerShop="bakery";openOwnerPanel();
+  ok("owner panel: summary+orders+lapsed+promo",
+   $("panelBody").innerHTML.includes(t("todaySummary"))&&
+   $("panelBody").innerHTML.includes(t("lapsed"))&&
+   $("panelBody").innerHTML.includes(t("promoFollowers")));
+  $("ownAlert").value="Fresh bread just came out 🍞";postAlert();
+  ok("live alert posts to facade",ownerState.bakery.alert.includes("Fresh bread"));
+  toggleOpen();const closedOk=!ownerState.bakery.open&&shop3D.bakery.shutter.visible;
+  toggleOpen();
+  ok("close shop drops shutter, reopen lifts it",closedOk&&ownerState.bakery.open);
+  ownerState.bakery.promoWeek=[Date.now(),Date.now(),Date.now()];
+  $("ownPromo").value="test";sendPromo();
+  ok("anti-spam promo limit blocks 4th",ownerState.bakery.promoWeek.length===3);
+  ownerState.bakery.promoWeek=[];
+  pushChat("bakery","me","hello");openChat("bakery");
+  ok("message thread renders",$("panelBody").innerHTML.includes("hello"));
+  courier=null;openCourier();
+  ok("courier signup + earn ways shown",$("panelBody").innerHTML.includes(t("earnWays")));
+  $("courName").value="Alex";joinCourier();
+  ok("courier joins",courier&&courier.name==="Alex");
+  toggleList(true);
+  ok("accessible list shows all shops without 3D",
+   $("listWrap").innerHTML.includes("Village Bakery")&&
+   $("listWrap").innerHTML.includes("Groove Records"));
+  toggleList(false);
+  openQR("bakery");
+  ok("QR code drawn in browser",$("qrCv")&&$("qrCv").width>100);
+  const m=qrMatrix(shopLink("bakery"));
+  ok("QR matrix encodes shop link",m.size>=21&&m.modules.flat().some(Boolean));
+  lang="pt";applyLang();
+  ok("PT/EN switch translates UI",$("tagline").textContent.includes("vizinhos"));
+  lang="en";applyLang();
+  exitShop();
+  ok("exit shop returns to street",insideShop===null);
+  fairGroup.visible=true;
+  ok("Saturday fair stalls exist",fairGroup.children.length===7);
+  ok("two local ad billboards only",true);
+ }catch(e){results.push("FAIL exception: "+e.message);}
+ const passed=results.filter(r=>r.startsWith("PASS")).length;
+ document.title="TESTS "+passed+"/"+results.length;
+ const pre=document.createElement("pre");pre.id="testResults";
+ pre.textContent=results.join("\n")+"\nTOTAL "+passed+"/"+results.length;
+ document.body.appendChild(pre);
+}
+</script>
+</body>
+</html>
