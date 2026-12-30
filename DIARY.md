@@ -103,3 +103,5 @@ vanglória. Quem quiser participar ou testar está convidado. 💚
   brilhando, carrinho, painel, entregador, feira intactos.
 - Testes: **43/43** do jogo (`tests/headless.mjs`) e **93/93** das
   páginas (`tests/shop-pages.mjs`).
+
+- 2026-12-30: Added discreet "💚 Support the creator" button linking to https://ko-fi.com/ludwilunity (approved by Wilson; voluntary support, PayPal via Ko-fi).
