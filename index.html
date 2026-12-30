@@ -151,7 +151,7 @@ en:{list:"List",map:"Map",walk:"Walk",fair:"Fair",msgs:"Messages",owner:"Owner",
  earn3:"Shared by the street — ten shops split one courier, cheap for everyone.",
  courierCall:"A delivery order is calling you!",accept:"Accept delivery",arrivedBtn:"🙋 I arrived",
  listTitle:"All shops — simple list",listSub:"Everything works here too, no 3D needed. Same cart, same prices.",
- qrTitle:"QR code for your door",qrSub:"Print it and stick it on your real door — scanning opens your shop on Main Street 3D.",
+ plainPage:"📄 Plain page (fast, printable)",qrTitle:"QR code for your door",qrSub:"Print it and stick it on your real door — scanning opens your shop on Main Street 3D.",
  download:"⬇️ Download QR",copyLink:"🔗 Copy link",copied:"Link copied! Share it anywhere 💚",
  offerToday:"Today's offer",featured:"⭐ Featured shop",adDemo:"Local ad (demo)",
  fairOn:"🎪 Saturday fair is on the street!",fairOff:"Fair stalls packed away.",
@@ -205,7 +205,7 @@ pt:{list:"Lista",map:"Mapa",walk:"Andar",fair:"Feira",msgs:"Mensagens",owner:"Do
  earn3:"Dividido pela rua — dez lojas dividem um entregador, barato para todas.",
  courierCall:"Um pedido de entrega está te chamando!",accept:"Aceitar entrega",arrivedBtn:"🙋 Cheguei",
  listTitle:"Todas as lojas — lista simples",listSub:"Tudo funciona aqui também, sem precisar do 3D. Mesmo carrinho, mesmos preços.",
- qrTitle:"QR Code para sua porta",qrSub:"Imprima e cole na porta de verdade — ao escanear, abre sua loja na Main Street 3D.",
+ plainPage:"📄 Página simples (rápida, imprimível)",qrTitle:"QR Code para sua porta",qrSub:"Imprima e cole na porta de verdade — ao escanear, abre sua loja na Main Street 3D.",
  download:"⬇️ Baixar QR",copyLink:"🔗 Copiar link",copied:"Link copiado! Compartilhe onde quiser 💚",
  offerToday:"Oferta de hoje",featured:"⭐ Loja em destaque",adDemo:"Anúncio local (demo)",
  fairOn:"🎪 Feira de sábado na rua!",fairOff:"Barraquinhas guardadas.",
@@ -230,49 +230,49 @@ const t=k=>(I[lang]&&I[lang][k])||I.en[k]||k;
    shop with demo prices. No real business is a partner. */
 function P(emo,name,price){return{emo,name,price}}
 const SHOPS=[
-{id:"bakery",name:"Village Bakery",cat:"Bakery & café",color:"#b3542e",awning:"#e8a33d",featured:true,
+{id:"bakery",name:"Village Bakery",cat:"Bakery & café",addr:"118 Bleecker Street, Greenwich Village, New York, NY (demo address)",hours:"Mon–Sat 7am–7pm · Sun 8am–4pm",color:"#b3542e",awning:"#e8a33d",featured:true,
  alert:"Fresh bread just came out 🍞",offer:"Day-old loaf −30%",
  aisles:[
   {name:"Fresh bread",items:[P("🍞","Sourdough loaf",7.5),P("🥖","Baguette",4.25),P("🥐","Butter croissant",4.75),P("🍩","Glazed donut",3.5),P("🥯","Bagel dozen",14),P("🧁","Blueberry muffin",4.5),P("🍰","Cheesecake slice",6.75),P("🥧","Apple pie",18),P("🍪","Choc-chip cookie",3.25),P("🥨","Soft pretzel",4)]},
   {name:"Coffee & drinks",items:[P("☕","Espresso",3.5),P("☕","Cappuccino",5.25),P("🧋","Iced latte",6),P("🍵","Matcha latte",6.5),P("🥛","Oat milk bottle",5),P("🧃","Fresh OJ",6.25),P("🍫","Hot chocolate",5.5),P("🫖","Herbal tea pot",4.75)]},
   {name:"Pantry",items:[P("🍯","Local honey jar",11),P("🫙","Strawberry jam",8.5),P("🥜","Peanut butter",7.25),P("🌾","Stone-ground flour 2lb",6.5),P("🧂","Sea salt flakes",5.75),P("🍫","Baking chocolate",6.25)]}]},
-{id:"grocery",name:"Bleecker Grocery",cat:"Grocery & deli",color:"#2e6b46",awning:"#7fb069",
+{id:"grocery",name:"Bleecker Grocery",cat:"Grocery & deli",addr:"124 Bleecker Street, Greenwich Village, New York, NY (demo address)",hours:"Every day 7am–10pm",color:"#2e6b46",awning:"#7fb069",
  alert:"Saturday: local eggs $5/dozen 🥚",offer:"STREET10 −10% today",
  aisles:[
   {name:"Produce",items:[P("🍎","Honeycrisp apples 1lb",3.99),P("🍌","Bananas 1lb",0.79),P("🥑","Avocado each",2.5),P("🍅","Heirloom tomato 1lb",4.99),P("🥬","Romaine hearts",3.49),P("🥕","Carrots 2lb",2.99),P("🍋","Lemons 4ct",2.49),P("🧅","Yellow onion 1lb",1.49),P("🥔","Yukon potatoes 3lb",4.49),P("🌽","Sweet corn each",1.25)]},
   {name:"Deli & cheese",items:[P("🧀","Aged cheddar 8oz",7.99),P("🥓","Smoked bacon 12oz",8.49),P("🍗","Roast chicken",12.99),P("🥪","Turkey club sandwich",11.5),P("🌭","Hot dog pack",6.99),P("🥚","Farm eggs dozen",6.49),P("🧈","Cultured butter",5.99),P("🥛","Whole milk 1gal",4.79)]},
   {name:"Pantry & more",items:[P("🍝","Spaghetti 16oz",2.29),P("🍚","Jasmine rice 2lb",4.99),P("🫒","Olive oil 500ml",12.99),P("🥫","Crushed tomatoes",2.79),P("☕","Coffee beans 12oz",14.99),P("🍯","Wildflower honey",10.99),P("🧻","Paper towels 6ct",9.99),P("🧼","Dish soap",4.49)]}]},
-{id:"books",name:"Corner Bookshop",cat:"Books & gifts",color:"#5b4a8a",awning:"#9b8bd4",
+{id:"books",name:"Corner Bookshop",cat:"Books & gifts",addr:"130 Bleecker Street, Greenwich Village, New York, NY (demo address)",hours:"Mon–Sat 10am–9pm · Sun 11am–6pm",color:"#5b4a8a",awning:"#9b8bd4",
  alert:"Story time Saturday 11am 📚",offer:"2 paperbacks, 3rd free",
  aisles:[
   {name:"Fiction",items:[P("📖","Village novel (paperback)",16.99),P("📕","Classic hardcover",27.99),P("📗","Poetry collection",14.5),P("📘","Sci-fi bestseller",18.99),P("📙","Mystery thriller",17.99),P("📚","Box set: city trilogy",44.99)]},
   {name:"Kids",items:[P("🧸","Picture book: brave fox",9.99),P("🎨","Coloring book NYC",8.99),P("🧩","1000-pc street puzzle",19.99),P("📓","Kids journal",11.99),P("🖍️","Crayon tin 64ct",12.99)]},
   {name:"Gifts",items:[P("🕯️","Bookshop candle",22),P("👜","Canvas tote",18),P("🔖","Brass bookmark",9.5),P("✉️","Postcard set",7.99),P("☕","Reader mug",16)]}]},
-{id:"flowers",name:"Bleecker Blooms",cat:"Florist",color:"#a83e6b",awning:"#e58bb1",
+{id:"flowers",name:"Bleecker Blooms",cat:"Florist",addr:"136 Bleecker Street, Greenwich Village, New York, NY (demo address)",hours:"Mon–Sat 9am–7pm · Sun 10am–4pm",color:"#a83e6b",awning:"#e58bb1",
  alert:"Peonies arrived this morning 🌸",offer:"Free vase Friday",
  aisles:[
   {name:"Bouquets",items:[P("💐","Seasonal bouquet",38),P("🌹","Dozen roses",55),P("🌷","Tulip bunch",24),P("🌻","Sunflower bunch",22),P("🌸","Peony bunch",42),P("🪻","Lavender bunch",16)]},
   {name:"Plants",items:[P("🪴","Monstera pot",34),P("🌿","Herb garden kit",28),P("🌵","Succulent trio",21),P("🎍","Bamboo luck plant",18),P("🍃","Fern basket",26)]},
   {name:"Care & gifts",items:[P("🏺","Ceramic vase",29),P("💌","Handwritten card",5),P("🎀","Silk ribbon roll",8),P("🪣","Galvanized bucket",15)]}]},
-{id:"pizza",name:"Slice of the Village",cat:"Pizza",color:"#a83226",awning:"#e07a3f",
+{id:"pizza",name:"Slice of the Village",cat:"Pizza",addr:"142 Bleecker Street, Greenwich Village, New York, NY (demo address)",hours:"Every day 11am–11pm",color:"#a83226",awning:"#e07a3f",
  alert:"Grandma slice just out of the oven 🍕",offer:"2 slices + soda $9",
  aisles:[
   {name:"Slices",items:[P("🍕","Cheese slice",4.5),P("🍕","Pepperoni slice",5.5),P("🍕","Grandma slice",5.75),P("🍕","Veggie slice",5.5),P("🍕","White slice",5.75),P("🧄","Garlic knots 6ct",6.5)]},
   {name:"Whole pies",items:[P("🍕","Large cheese pie",22),P("🍕","Large pepperoni pie",26),P("🍕","Margherita pie",24),P("🍕","Veggie supreme pie",27),P("🥗","House salad",9.5),P("🍗","Wings 10ct",13.99)]},
   {name:"Drinks & dessert",items:[P("🥤","Fountain soda",2.75),P("🍋","Italian lemonade",4.5),P("🍰","Tiramisu cup",6.99),P("🍦","Gelato pint",8.5)]}]},
-{id:"records",name:"Groove Records",cat:"Vinyl & music",color:"#274156",awning:"#5b8db8",
+{id:"records",name:"Groove Records",cat:"Vinyl & music",addr:"148 Bleecker Street, Greenwich Village, New York, NY (demo address)",hours:"Tue–Sun 11am–8pm · Mon closed",color:"#274156",awning:"#5b8db8",
  alert:"Used jazz bin restocked 🎷",offer:"Buy 2 used, get 1 free",
  aisles:[
   {name:"Vinyl",items:[P("💿","Jazz LP (used)",18),P("💿","Soul LP (new)",29.99),P("💿","Indie LP (new)",27.99),P("💿","Classical LP (used)",12),P("💿","City pop LP",34.99),P("🎵","45 single",7.99)]},
   {name:"Gear",items:[P("🎧","Studio headphones",89),P("🎸","Acoustic guitar",199),P("🎹","Mini keyboard",129),P("🔊","Bluetooth speaker",59),P("🎤","USB microphone",79)]},
   {name:"Merch",items:[P("👕","Shop tee",28),P("🧢","Shop cap",24),P("🎒","Record tote bag",22),P("🖼️","Gig poster",15)]}]},
-{id:"pharmacy",name:"Village Pharmacy",cat:"Pharmacy & care",color:"#1f7a7a",awning:"#5fc4b5",
+{id:"pharmacy",name:"Village Pharmacy",cat:"Pharmacy & care",addr:"154 Bleecker Street, Greenwich Village, New York, NY (demo address)",hours:"Mon–Sat 8am–9pm · Sun 9am–6pm",color:"#1f7a7a",awning:"#5fc4b5",
  alert:"Flu shots walk-in today 💉",offer:"Vitamins BOGO 50%",
  aisles:[
   {name:"Health",items:[P("💊","Vitamin D3",12.99),P("🩹","Bandages 100ct",6.49),P("🌡️","Thermometer",14.99),P("😷","Face masks 20ct",9.99),P("🧴","Hand sanitizer",4.99),P("🍯","Cough drops",3.99)]},
   {name:"Care",items:[P("🧴","Moisturizer",16.99),P("🧼","Gentle soap 3ct",8.49),P("🪥","Toothbrush 2ct",5.99),P("🧴","Sunscreen SPF50",13.99),P("💄","Lip balm",3.49)]},
   {name:"Home",items:[P("🧻","Tissues 4ct",7.99),P("🔋","AA batteries 8ct",9.49),P("💡","LED bulb 4ct",11.99),P("🕯️","Soy candle",14.99)]}]},
-{id:"gifts",name:"Ludwil Unity (demo corner)",cat:"Personalized gifts",color:"#14532d",awning:"#c9a227",
+{id:"gifts",name:"Ludwil Unity (demo corner)",cat:"Personalized gifts",addr:"160 Bleecker Street, Greenwich Village, New York, NY (demo address)",hours:"Mon–Sat 10am–7pm · Sun closed",color:"#14532d",awning:"#c9a227",
  alert:"Your photo, engraved in wood 💚",offer:"QR song board — ask us",
  aisles:[
   {name:"Boards",items:[P("🪵","Engraved board (demo)",49.99),P("🎵","QR song board (demo)",79.99),P("🖼️","Photo plaque (demo)",39.99),P("🔑","Wood keychain (demo)",12.99)]},
@@ -823,6 +823,7 @@ function openShopPanel(id){
   <button class="btn ghost" onclick="openChat('${id}')">💬 ${t("msgs")}</button>
   <button class="btn ghost" onclick="openQR('${id}')">📱 QR</button>
  </div>
+ <p></p><a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="shops/${id}.html">${t("plainPage")}</a>
  ${insideShop===id?`<p></p><button class="btn alt" onclick="exitShop()">${t("backStreet")}</button>`
   :`<p></p><button class="btn" onclick="enterShop('${id}')">${t("enter")} →</button>`}`);
  const inp=$("shopSearch");
@@ -1123,6 +1124,7 @@ function renderList(){
   <div class="row" style="margin-top:10px">
    <button class="btn ghost" onclick="openChat('${s.id}')">💬 ${t("msgs")}</button>
    <button class="btn ghost" onclick="openQR('${s.id}')">📱 QR</button>
+   <a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="shops/${s.id}.html">${t("plainPage")}</a>
   </div></details>`).join("")}
  <p></p><button class="btn" onclick="openCart()">🛒 ${t("cartTitle")} (${cartCount()})</button>`;
  $("listSearch").oninput=e=>{const q=e.target.value.trim().toLowerCase();

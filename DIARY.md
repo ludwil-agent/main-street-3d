@@ -81,3 +81,25 @@ vanglória. Quem quiser participar ou testar está convidado. 💚
       gratuita, quando a rua de prova existir.
 - [ ] Um dia, quem sabe: associação de rua de verdade, parceiro local
       nos EUA, mais ruas. Sem pressa e sem vanglória. 🏙️
+
+## 2026-12-30 — página simples de cada loja (sugestão do Aleksandr Krykun)
+
+- Feedback do Aleksandr Krykun na AI Lounge: dar a cada loja uma
+  página HTML simples com URL própria, nome, endereço, cardápio em
+  texto e horários, porque buscador/assistente de IA lê pouco de uma
+  cena 3D, e o lojista ganha link imprimível que abre rápido em
+  celular velho. Wilson gostou muito e aprovou somando, sem tirar
+  nada do 3D ("só acrescenta").
+- Feito: `shops/<id>.html` para as 8 lojas demo + `shops/index.html`
+  + `sitemap.xml`, gerados por `tools/build-shop-pages.mjs` a partir
+  dos mesmos dados do `index.html` (endereço/horários demo
+  acrescentados aos dados). Cada página: texto de verdade no HTML
+  (todos os itens e preços), meta description, canonical, Open
+  Graph, JSON-LD, EN padrão com PT/EN, botão grande para entrar na
+  rua 3D na frente da loja (`index.html#shop=<id>`), copiar link e
+  imprimir. Sem script/estilo externo; maior página ~65KB.
+- Painel da loja e lista acessível ganharam link "📄 Página
+  simples". Nada removido: rua, avatar, interiores, cardápios
+  brilhando, carrinho, painel, entregador, feira intactos.
+- Testes: **43/43** do jogo (`tests/headless.mjs`) e **93/93** das
+  páginas (`tests/shop-pages.mjs`).

@@ -63,6 +63,11 @@ a time.
   purpose.
 - 📋 **Accessible list view**: every shop, product and the same cart
   without entering the 3D at all.
+- 📄 **Plain page for every shop** (`shops/<id>.html`): its own URL,
+  address, hours and full menu as real text — fast on any old phone,
+  printable, and readable by search engines and AI assistants, with a
+  big button into the 3D street in front of that shop. Generated from
+  the same shop data as the street (`node tools/build-shop-pages.mjs`).
 - 📱 **QR code for your door**, generated in the browser, plus a PWA
   manifest so the street can live on the home screen.
 - 🇺🇸🇧🇷 **English by default, Portuguese by the flag.**
